@@ -64,6 +64,22 @@
       "description": "UI/UX デザイン品質を WCAG 準拠・レスポンシブ・タイポグラフィ・余白・カラー・インタラクション・一貫性の 7 軸で精緻にチェックする Plugin。プロト → クライアントピッチ前の品質ゲートとして使う。",
       "category": "review",
       "tags": ["design-review", "ui", "ux", "wcag", "accessibility", "typography", "fde"]
+    },
+    {
+      "name": "fde-ship",
+      "source": "./plugins/fde-ship",
+      "version": "0.1.0",
+      "description": "デプロイ前チェックリストと Vercel デプロイの統合 Plugin。/fde-ship で TypeScript 型・lint・build・シークレット漏洩・ドキュメント鮮度等を確認し、すべて通ったら Vercel CLI / MCP 経由でデプロイ。緊急時は致命的 3 項目のみ実行モードに切り替え可能。",
+      "category": "deploy",
+      "tags": ["deploy", "vercel", "ship", "release", "fde", "checklist"]
+    },
+    {
+      "name": "fde-vercel-toolbar-loop",
+      "source": "./plugins/fde-vercel-toolbar-loop",
+      "version": "0.1.0",
+      "description": "Vercel Toolbar 上のコメントを取り込み、該当箇所を特定して自動修正する Plugin。Vercel MCP 経由でコメント取得 → 構造化 → React コンポーネント特定 → 修正提案 → 承認後 commit + push まで一気通貫。FDE のクライアントフィードバックループを自動化。",
+      "category": "deploy",
+      "tags": ["vercel", "toolbar", "feedback", "comments", "review-loop", "fde"]
     }
   ]
 }

@@ -41,11 +41,33 @@ Claude Code 上で以下のコマンドを実行すると、このマーケッ�
 | [`fde-office-hours`](./plugins/fde-office-hours) | Naoya 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す。`/fde-office-hours` で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援。 |
 | [`fde-pitch-review`](./plugins/fde-pitch-review) | クライアントピッチ前のレビューを CMO / CTO / クリエイティブディレクター (鷲尾的視点) の 3 役で並走。「致命的 / 重要 / 望ましい」で分類し、ピッチ前 24 時間の必須対応リストと Q&A 想定を出力。 |
 | [`fde-design-review`](./plugins/fde-design-review) | UI/UX デザイン品質を WCAG 準拠・レスポンシブ・タイポグラフィ・余白・カラー・インタラクション・一貫性の 7 軸で精緻にチェック。プロト → ピッチ前の品質ゲート。 |
+| [`fde-ship`](./plugins/fde-ship) | デプロイ前チェックリストと Vercel デプロイの統合。`/fde-ship` で TypeScript 型・lint・build・シークレット漏洩・ドキュメント鮮度等を確認し、すべて通ったら Vercel CLI / MCP 経由でデプロイ。緊急モード対応。 |
+| [`fde-vercel-toolbar-loop`](./plugins/fde-vercel-toolbar-loop) | Vercel Toolbar 上のコメントを取り込み、該当箇所を自動修正する。`/fde-toolbar-pull` でクライアント・PdM のフィードバック → 実装反映 → 新プレビュー URL までを 1 コマンドで完結。 |
 
-### ロードマップ (順次追加)
+## 推奨ワークフロー (FDE 1 案件の流れ)
 
-- `fde-ship` — デプロイ前チェックと Vercel デプロイ統合
-- `fde-vercel-toolbar-loop` — Vercel Toolbar コメント自動取り込み
+```text
+1. 企画段階
+   /fde-office-hours              # 問題設定を整理 (Naoya 3 原則)
+
+2. プロト立ち上げ
+   /fde-init                       # Next.js + Tailwind + shadcn 雛形生成
+
+3. 中身を作る (日常業務)
+   「ダッシュボード組んで」        # shadcn-helper が起動
+   「飲料業界の販売モック作って」  # mockdata-ja が起動
+   「ペルソナ画像作って」          # image-gen (nano-banana-pro) が起動
+
+4. ピッチ前の品質ゲート
+   /fde-design-review              # UI 品質 7 軸チェック
+   /fde-pitch-review               # CMO / CTO / CD 並走レビュー
+
+5. デプロイ
+   /fde-ship                       # 10 項目チェック → Vercel デプロイ
+
+6. クライアントレビュー後
+   /fde-toolbar-pull               # Toolbar コメント → 自動修正 → 再デプロイ
+```
 
 ## 前提条件
 
