@@ -1,0 +1,17 @@
+{
+  "name": "fde-design-review",
+  "version": "0.1.0",
+  "description": "UI/UX デザイン品質を WCAG 準拠・レスポンシブ・コントラスト・タイポグラフィ・余白・インタラクションの観点で精緻にチェックする Plugin。プロト → クライアントピッチ前の品質ゲートとして使う。",
+  "author": {
+    "name": "Naoya Miura"
+  },
+  "keywords": [
+    "design-review",
+    "ui",
+    "ux",
+    "wcag",
+    "accessibility",
+    "typography",
+    "fde"
+  ]
+}

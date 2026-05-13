@@ -38,12 +38,12 @@ Claude Code 上で以下のコマンドを実行すると、このマーケッ�
 | Plugin | 説明 |
 | --- | --- |
 | [`fde-scaffold`](./plugins/fde-scaffold) | `/fde-init` で新規エンタープライズプロト雛形を 1 コマンド生成。Next.js 16 + Tailwind v4 + shadcn/ui + pnpm の FDE 標準スタックに、CLAUDE.md・SessionStart hook・`extraKnownMarketplaces` 連携を同梱。 |
+| [`fde-office-hours`](./plugins/fde-office-hours) | Naoya 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す。`/fde-office-hours` で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援。 |
+| [`fde-pitch-review`](./plugins/fde-pitch-review) | クライアントピッチ前のレビューを CMO / CTO / クリエイティブディレクター (鷲尾的視点) の 3 役で並走。「致命的 / 重要 / 望ましい」で分類し、ピッチ前 24 時間の必須対応リストと Q&A 想定を出力。 |
+| [`fde-design-review`](./plugins/fde-design-review) | UI/UX デザイン品質を WCAG 準拠・レスポンシブ・タイポグラフィ・余白・カラー・インタラクション・一貫性の 7 軸で精緻にチェック。プロト → ピッチ前の品質ゲート。 |
 
 ### ロードマップ (順次追加)
 
-- `fde-office-hours` — Naoya 3 原則ベースの構造的問題設定
-- `fde-pitch-review` — クライアントピッチ前の多視点レビュー (CMO / CTO / CD)
-- `fde-design-review` — UI/UX デザイン品質レビュー
 - `fde-ship` — デプロイ前チェックと Vercel デプロイ統合
 - `fde-vercel-toolbar-loop` — Vercel Toolbar コメント自動取り込み
 

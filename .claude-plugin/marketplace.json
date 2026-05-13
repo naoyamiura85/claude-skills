@@ -40,6 +40,30 @@
       "description": "日本のビジネス文脈に最適化したエンタープライズプロト用モックデータ生成。@faker-js/faker の ja ロケール + 業界別パターンファイル (飲料/金融/放送/小売/自動車/医療) でリアルな分布・命名・時系列を出力する。",
       "category": "data",
       "tags": ["mock", "fixtures", "japanese", "faker", "fde", "seed-data"]
+    },
+    {
+      "name": "fde-office-hours",
+      "source": "./plugins/fde-office-hours",
+      "version": "0.1.0",
+      "description": "Naoya 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。/fde-office-hours で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援する。",
+      "category": "thinking",
+      "tags": ["office-hours", "thinking", "socratic", "naoya", "fde", "problem-framing"]
+    },
+    {
+      "name": "fde-pitch-review",
+      "source": "./plugins/fde-pitch-review",
+      "version": "0.1.0",
+      "description": "クライアントピッチ前のレビューを CMO / CTO / クリエイティブディレクター (鷲尾的視点) の 3 役で並走する Plugin。各指摘を「致命的 / 重要 / 望ましい」で分類し、ピッチ前 24 時間の必須対応リストと Q&A 想定を出力する。",
+      "category": "review",
+      "tags": ["review", "pitch", "client", "cmo", "cto", "creative-director", "fde"]
+    },
+    {
+      "name": "fde-design-review",
+      "source": "./plugins/fde-design-review",
+      "version": "0.1.0",
+      "description": "UI/UX デザイン品質を WCAG 準拠・レスポンシブ・タイポグラフィ・余白・カラー・インタラクション・一貫性の 7 軸で精緻にチェックする Plugin。プロト → クライアントピッチ前の品質ゲートとして使う。",
+      "category": "review",
+      "tags": ["design-review", "ui", "ux", "wcag", "accessibility", "typography", "fde"]
     }
   ]
 }
