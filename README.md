@@ -30,6 +30,8 @@ Claude Code 上で以下のコマンドを実行すると、このマーケッ�
 | Plugin | 説明 |
 | --- | --- |
 | [`image-gen`](./plugins/image-gen) | Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使った高リアリティ画像生成。ペルソナ・ヒーロー・商品・提案資料用ビジュアルを、Web 上の実在画像と見分けがつかないレベルで生成する。 |
+| [`shadcn-helper`](./plugins/shadcn-helper) | shadcn/ui コンポーネント追加・ブロック導入の対話ヘルパー。「ボタン作って」「ダッシュボード組んで」等のキーワードで自律起動し、`pnpm dlx shadcn@latest add` までを一気通貫で実行。 |
+| [`mockdata-ja`](./plugins/mockdata-ja) | 日本のビジネス文脈に最適化したモックデータ生成。`@faker-js/faker` (ja) + 業界別パターン (飲料/金融/放送/小売/自動車/医療) でリアルな分布・命名・時系列を出力。 |
 
 ### FDE 共通層 (クライアントピッチ前提)
 
@@ -39,8 +41,6 @@ Claude Code 上で以下のコマンドを実行すると、このマーケッ�
 
 ### ロードマップ (順次追加)
 
-- `shadcn-helper` — shadcn コンポーネント追加の対話ヘルパー
-- `mockdata-ja` — 日本語ビジネス文脈モックデータ生成
 - `fde-office-hours` — Naoya 3 原則ベースの構造的問題設定
 - `fde-pitch-review` — クライアントピッチ前の多視点レビュー (CMO / CTO / CD)
 - `fde-design-review` — UI/UX デザイン品質レビュー

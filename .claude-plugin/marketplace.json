@@ -24,6 +24,22 @@
       "description": "FDE 標準の Next.js 16 + Tailwind v4 + shadcn/ui エンタープライズプロト雛形を /fde-init で生成。CLAUDE.md・SessionStart hook・extraKnownMarketplaces などの FDE 共通規約を自動配置する。",
       "category": "scaffolding",
       "tags": ["scaffold", "next.js", "tailwind", "shadcn", "fde", "prototype"]
+    },
+    {
+      "name": "shadcn-helper",
+      "source": "./plugins/shadcn-helper",
+      "version": "0.1.0",
+      "description": "shadcn/ui コンポーネント追加・ブロック導入の対話ヘルパー。「ボタン作って」「ダッシュボード組んで」等のキーワードで自律起動し、components.json 確認 → 必要なら init → pnpm dlx shadcn@latest add まで一気通貫で実行する。",
+      "category": "ui",
+      "tags": ["shadcn", "ui", "components", "tailwind", "fde"]
+    },
+    {
+      "name": "mockdata-ja",
+      "source": "./plugins/mockdata-ja",
+      "version": "0.1.0",
+      "description": "日本のビジネス文脈に最適化したエンタープライズプロト用モックデータ生成。@faker-js/faker の ja ロケール + 業界別パターンファイル (飲料/金融/放送/小売/自動車/医療) でリアルな分布・命名・時系列を出力する。",
+      "category": "data",
+      "tags": ["mock", "fixtures", "japanese", "faker", "fde", "seed-data"]
     }
   ]
 }
