@@ -24,6 +24,14 @@
 9. package.json と lockfile の整合
 10. 環境変数の整合 (`.env.example` vs Vercel Production)
 
+## 前提
+
+- `pnpm` が使える環境
+- Vercel CLI または Vercel MCP が利用可能
+- (本番デプロイなら) Vercel 側でプロジェクトが連携済み
+
+スタックの詳細は [`docs/fde-stack.md`](../../docs/fde-stack.md) を参照。
+
 ## インストール
 
 ```text
@@ -42,12 +50,6 @@
 - 緊急度: 通常 / クライアントピッチ直前
 
 通常モードでは 10 項目すべて、緊急モードでは致命的 3 項目 (TypeScript / build / シークレット) のみ実行。
-
-## 前提
-
-- `pnpm` が使える環境
-- Vercel CLI または Vercel MCP が利用可能
-- (本番デプロイなら) Vercel 側でプロジェクトが連携済み
 
 ## 出力例
 
@@ -68,7 +70,6 @@
 2. 公開 console.log が 3 件残存 — `app/dashboard/page.tsx:42` 等
 
 ## 判定: デプロイ可
-
 警告 2 件は本番後に対応で OK
 ```
 
@@ -76,7 +77,7 @@
 
 「ピッチ直前で時間がない」「30 分後にプレゼン」のような緊急時:
 
-```
+```text
 /fde-ship
 > 緊急度: クライアントピッチ直前
 ```
@@ -94,11 +95,26 @@
 | Vercel 未認証 | `vercel login` を実行 |
 | 環境変数不足 | `vercel env pull` / `vercel env add` で同期 |
 
+## 完了基準
+
+- pre-deploy.sh のすべてのステップがパス (緊急モードでは致命的 3 項目のみ)
+- デプロイが成功し、URL が発行されている
+- ユーザーに URL を提示し、次の動作確認手順を案内している
+
+## 注意事項
+
+- 本番デプロイは `--prod` フラグ必須 (誤ってプレビューに上げて気づかないことを防ぐ)
+- デプロイ前に `git push` 推奨 (Vercel が GitHub 連携している場合、push がトリガー)
+- `vercel pull` で最新環境変数を取得してから build しないと、本番設定と差異が出る
+- 過去のデプロイにロールバックは `vercel rollback <deployment-url>`
+
 ## 関連 Plugin
 
 - [`fde-vercel-toolbar-loop`](../fde-vercel-toolbar-loop) — デプロイ後の Toolbar コメント取り込みループ
 - [`fde-design-review`](../fde-design-review) — デプロイ前に UI 品質を確認 (こちらは設計レビュー)
 - [`fde-pitch-review`](../fde-pitch-review) — デプロイ前にピッチ全体を多視点レビュー
+
+ワークフロー全体: [`docs/fde-workflow.md`](../../docs/fde-workflow.md)
 
 ## ライセンス
 

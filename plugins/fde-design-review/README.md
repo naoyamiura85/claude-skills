@@ -20,6 +20,13 @@ WCAG 2.2 AA 準拠・レスポンシブ・コントラスト・タイポグラ�
 6. **インタラクション** — 状態網羅 (default / hover / focus / active / disabled / loading / error / success)
 7. **一貫性** — コンポーネント挙動、アイコンスタイル、データ表示形式
 
+## 前提
+
+- レビュー対象: ローカル `localhost:3000` / Vercel プレビュー URL / Figma URL / スクショ
+- Tailwind v4 + shadcn 前提のスタックを想定 (FDE 標準スタック)
+
+スタックの詳細は [`docs/fde-stack.md`](../../docs/fde-stack.md) を参照。
+
 ## インストール
 
 ```text
@@ -46,13 +53,6 @@ WCAG 2.2 AA 準拠・レスポンシブ・コントラスト・タイポグラ�
 - [`references/typography-rules.md`](./skills/design-quality-checker/references/typography-rules.md) — 日本語環境前提のタイポ規約
 - [`references/spacing-rules.md`](./skills/design-quality-checker/references/spacing-rules.md) — 8px グリッド運用ルール
 
-## 想定する起動シチュエーション
-
-- クライアントピッチ前の品質ゲート
-- 本番リリース前のアクセシビリティ確認
-- 中間レビュー (デザイン品質の現状把握)
-- 「コントラスト大丈夫?」「タッチターゲット小さくない?」のような部分確認
-
 ## 出力例
 
 ```markdown
@@ -64,6 +64,13 @@ WCAG 2.2 AA 準拠・レスポンシブ・コントラスト・タイポグラ�
 ### 重要
 - フォームに label がなく placeholder のみ → `<label htmlFor="...">` 追加
 ```
+
+## 想定する起動シチュエーション
+
+- クライアントピッチ前の品質ゲート
+- 本番リリース前のアクセシビリティ確認
+- 中間レビュー (デザイン品質の現状把握)
+- 「コントラスト大丈夫?」「タッチターゲット小さくない?」のような部分確認
 
 ## 完了基準
 
@@ -81,8 +88,10 @@ WCAG 2.2 AA 準拠・レスポンシブ・コントラスト・タイポグラ�
 ## 関連 Plugin
 
 - [`fde-pitch-review`](../fde-pitch-review) — ピッチ全体の戦略レビュー (CMO / CTO / CD 並走)
-- [`shadcn-helper`](../shadcn-helper) — 指摘箇所の修正に shadcn コンポーネントを追加するなら
+- [`shadcn-helper`](../shadcn-helper) — 指摘箇所の修正に shadcn コンポーネントを追加する場合
 - [`fde-scaffold`](../fde-scaffold) — レビュー前提のスタック (Tailwind v4 / shadcn / 日本語フォント) を 1 コマンド構築
+
+ワークフロー全体: [`docs/fde-workflow.md`](../../docs/fde-workflow.md)
 
 ## ライセンス
 
