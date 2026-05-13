@@ -1,0 +1,89 @@
+# {{project_name}}
+
+{{description}}
+
+- **クライアント**: {{client_name}}
+- **位置付け**: エンタープライズプロト (クライアントピッチ前提)
+- **生成元**: [`fde-scaffold`](https://github.com/naoyamiura85/claude-skills/tree/main/plugins/fde-scaffold) plugin
+
+## 技術スタック
+
+| レイヤ | 採用 |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript 5.7+ (strict) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/postcss`) |
+| UI | shadcn/ui (`new-york` / `neutral`) |
+| Data Mock | `@faker-js/faker` (ja locale) |
+| Charts | recharts |
+| AI | `@ai-sdk/react`, `ai` |
+| Deploy | Vercel |
+| PM | pnpm (corepack 経由) |
+
+## セットアップ
+
+```bash
+pnpm install
+pnpm dev
+```
+
+ブラウザで <http://localhost:3000> を開く。
+
+## デプロイ
+
+### GitHub 連携
+
+```bash
+gh repo create {{client_name}}/{{project_name}} --private --source=. --push
+```
+
+### Vercel
+
+```bash
+vercel link
+vercel --prod
+```
+
+PR ごとにプレビュー URL が自動で発行される。
+
+## ディレクトリ規約
+
+```
+.
+├── app/                    # Next.js App Router
+│   ├── globals.css         # Tailwind v4 + CSS 変数
+│   ├── layout.tsx          # ルートレイアウト (lang="ja")
+│   └── page.tsx            # トップページ
+├── components/
+│   ├── ui/                 # shadcn コンポーネント (直接編集禁止、再生成想定)
+│   └── blocks/             # ページレベルのブロック
+├── lib/
+│   ├── utils.ts            # cn() ヘルパー、JP フォーマッタ
+│   └── mock/               # モックデータ (faker-js / locale ja)
+├── public/
+│   └── images/             # 画像アセット (カテゴリ別)
+├── .claude/
+│   ├── settings.json       # extraKnownMarketplaces + hooks
+│   └── hooks/
+│       └── session-start.sh
+├── CLAUDE.md               # FDE 規約 + 3 原則
+└── README.md
+```
+
+## 関連 Claude Code Plugin
+
+`.claude/settings.json` で `claude-skills` マーケットプレイスを自動参照しているので、
+Claude Code セッション内で以下を `install` するだけで使える:
+
+```
+/plugin install image-gen@claude-skills        # 画像生成 (Nano Banana Pro)
+/plugin install shadcn-helper@claude-skills    # shadcn コンポーネント追加
+/plugin install mockdata-ja@claude-skills      # 日本語ビジネスモック
+/plugin install fde-office-hours@claude-skills # 構造的問題設定
+/plugin install fde-pitch-review@claude-skills # ピッチ前多視点レビュー
+/plugin install fde-ship@claude-skills         # デプロイ統合
+```
+
+## ライセンス
+
+社内利用 / クライアントピッチ用途。本番リリース時はライセンス・素材権利を必ず再確認。

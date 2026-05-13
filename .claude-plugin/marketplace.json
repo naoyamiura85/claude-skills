@@ -1,0 +1,85 @@
+{
+  "name": "claude-skills",
+  "owner": {
+    "name": "Naoya Miura",
+    "url": "https://github.com/naoyamiura85/claude-skills"
+  },
+  "metadata": {
+    "description": "電通 FDE 人材プロジェクト向け Claude Code Plugin Marketplace。クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、FDE が日常で踏むワークフローを Plugin として配布する。",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "image-gen",
+      "source": "./plugins/image-gen",
+      "version": "0.1.0",
+      "description": "Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使い、Web上の実在画像と見分けがつかないレベルのリアリティを目指した画像生成を行うスキル群。ペルソナ画像・ヒーロー画像・商品画像・提案資料用ビジュアルの生成に使用する。",
+      "category": "content-creation",
+      "tags": ["image-generation", "gemini", "nano-banana-pro", "persona", "marketing"]
+    },
+    {
+      "name": "fde-scaffold",
+      "source": "./plugins/fde-scaffold",
+      "version": "0.1.0",
+      "description": "FDE 標準の Next.js 16 + Tailwind v4 + shadcn/ui エンタープライズプロト雛形を /fde-init で生成。CLAUDE.md・SessionStart hook・extraKnownMarketplaces などの FDE 共通規約を自動配置する。",
+      "category": "scaffolding",
+      "tags": ["scaffold", "next.js", "tailwind", "shadcn", "fde", "prototype"]
+    },
+    {
+      "name": "shadcn-helper",
+      "source": "./plugins/shadcn-helper",
+      "version": "0.1.0",
+      "description": "shadcn/ui コンポーネント追加・ブロック導入の対話ヘルパー。「ボタン作って」「ダッシュボード組んで」等のキーワードで自律起動し、components.json 確認 → 必要なら init → pnpm dlx shadcn@latest add まで一気通貫で実行する。",
+      "category": "ui",
+      "tags": ["shadcn", "ui", "components", "tailwind", "fde"]
+    },
+    {
+      "name": "mockdata-ja",
+      "source": "./plugins/mockdata-ja",
+      "version": "0.1.0",
+      "description": "日本のビジネス文脈に最適化したエンタープライズプロト用モックデータ生成。@faker-js/faker の ja ロケール + 業界別パターンファイル (飲料/金融/放送/小売/自動車/医療) でリアルな分布・命名・時系列を出力する。",
+      "category": "data",
+      "tags": ["mock", "fixtures", "japanese", "faker", "fde", "seed-data"]
+    },
+    {
+      "name": "fde-office-hours",
+      "source": "./plugins/fde-office-hours",
+      "version": "0.1.0",
+      "description": "Naoya 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。/fde-office-hours で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援する。",
+      "category": "thinking",
+      "tags": ["office-hours", "thinking", "socratic", "naoya", "fde", "problem-framing"]
+    },
+    {
+      "name": "fde-pitch-review",
+      "source": "./plugins/fde-pitch-review",
+      "version": "0.1.0",
+      "description": "クライアントピッチ前のレビューを CMO / CTO / クリエイティブディレクター (鷲尾的視点) の 3 役で並走する Plugin。各指摘を「致命的 / 重要 / 望ましい」で分類し、ピッチ前 24 時間の必須対応リストと Q&A 想定を出力する。",
+      "category": "review",
+      "tags": ["review", "pitch", "client", "cmo", "cto", "creative-director", "fde"]
+    },
+    {
+      "name": "fde-design-review",
+      "source": "./plugins/fde-design-review",
+      "version": "0.1.0",
+      "description": "UI/UX デザイン品質を WCAG 準拠・レスポンシブ・タイポグラフィ・余白・カラー・インタラクション・一貫性の 7 軸で精緻にチェックする Plugin。プロト → クライアントピッチ前の品質ゲートとして使う。",
+      "category": "review",
+      "tags": ["design-review", "ui", "ux", "wcag", "accessibility", "typography", "fde"]
+    },
+    {
+      "name": "fde-ship",
+      "source": "./plugins/fde-ship",
+      "version": "0.1.0",
+      "description": "デプロイ前チェックリストと Vercel デプロイの統合 Plugin。/fde-ship で TypeScript 型・lint・build・シークレット漏洩・ドキュメント鮮度等を確認し、すべて通ったら Vercel CLI / MCP 経由でデプロイ。緊急時は致命的 3 項目のみ実行モードに切り替え可能。",
+      "category": "deploy",
+      "tags": ["deploy", "vercel", "ship", "release", "fde", "checklist"]
+    },
+    {
+      "name": "fde-vercel-toolbar-loop",
+      "source": "./plugins/fde-vercel-toolbar-loop",
+      "version": "0.1.0",
+      "description": "Vercel Toolbar 上のコメントを取り込み、該当箇所を特定して自動修正する Plugin。Vercel MCP 経由でコメント取得 → 構造化 → React コンポーネント特定 → 修正提案 → 承認後 commit + push まで一気通貫。FDE のクライアントフィードバックループを自動化。",
+      "category": "deploy",
+      "tags": ["vercel", "toolbar", "feedback", "comments", "review-loop", "fde"]
+    }
+  ]
+}

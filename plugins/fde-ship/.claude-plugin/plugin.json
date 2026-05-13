@@ -1,0 +1,16 @@
+{
+  "name": "fde-ship",
+  "version": "0.1.0",
+  "description": "デプロイ前のチェックリスト実行と Vercel デプロイ実行を統合する Plugin。/fde-ship で TypeScript 型チェック・lint・build・チェックリスト確認 → Vercel CLI / Vercel MCP 経由のデプロイまで一気通貫で実行する。",
+  "author": {
+    "name": "Naoya Miura"
+  },
+  "keywords": [
+    "deploy",
+    "vercel",
+    "ship",
+    "release",
+    "fde",
+    "checklist"
+  ]
+}

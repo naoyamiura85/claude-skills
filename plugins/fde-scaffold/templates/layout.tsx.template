@@ -1,0 +1,41 @@
+import type { Metadata } from 'next'
+import { Inter, Zen_Kaku_Gothic_New } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
+import { Toaster } from 'sonner'
+import './globals.css'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+
+const zenKaku = Zen_Kaku_Gothic_New({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-jp',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  title: '{{project_name}}',
+  description: '{{description}}',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="ja" suppressHydrationWarning>
+      <body
+        className={`${inter.variable} ${zenKaku.variable} font-sans antialiased`}
+      >
+        {children}
+        <Toaster position="top-right" richColors />
+        <Analytics />
+      </body>
+    </html>
+  )
+}

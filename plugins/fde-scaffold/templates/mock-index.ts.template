@@ -1,0 +1,43 @@
+import { faker } from '@faker-js/faker/locale/ja'
+
+faker.seed(2026)
+
+export { faker }
+
+export type IdString = string
+
+export function makeId(prefix: string): IdString {
+  return `${prefix}_${faker.string.alphanumeric({ length: 10, casing: 'lower' })}`
+}
+
+export function pickWeighted<T>(items: ReadonlyArray<readonly [T, number]>): T {
+  const total = items.reduce((sum, [, weight]) => sum + weight, 0)
+  const r = faker.number.float({ min: 0, max: total })
+  let acc = 0
+  for (const [value, weight] of items) {
+    acc += weight
+    if (r <= acc) return value
+  }
+  return items[items.length - 1][0]
+}
+
+export function lognormal({ mu, sigma }: { mu: number; sigma: number }): number {
+  const u = faker.number.float({ min: 0.0001, max: 0.9999 })
+  const v = faker.number.float({ min: 0.0001, max: 0.9999 })
+  const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
+  return Math.exp(mu + sigma * z)
+}
+
+export function dateRange(from: Date, to: Date): Date[] {
+  const out: Date[] = []
+  const start = new Date(from)
+  start.setHours(0, 0, 0, 0)
+  const end = new Date(to)
+  end.setHours(0, 0, 0, 0)
+  const cursor = new Date(start)
+  while (cursor.getTime() <= end.getTime()) {
+    out.push(new Date(cursor))
+    cursor.setDate(cursor.getDate() + 1)
+  }
+  return out
+}

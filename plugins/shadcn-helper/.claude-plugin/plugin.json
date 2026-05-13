@@ -1,0 +1,15 @@
+{
+  "name": "shadcn-helper",
+  "version": "0.1.0",
+  "description": "shadcn/ui コンポーネント追加・ブロック導入の対話ヘルパー。「ボタン作って」「ダッシュボード組んで」等のキーワードで自律起動し、components.json 確認 → 必要なら init → pnpm dlx shadcn@latest add まで一気通貫で実行する。",
+  "author": {
+    "name": "Naoya Miura"
+  },
+  "keywords": [
+    "shadcn",
+    "ui",
+    "components",
+    "tailwind",
+    "fde"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "fde-vercel-toolbar-loop",
+  "version": "0.1.0",
+  "description": "Vercel Toolbar 上で受け取ったコメントを取り込み、該当箇所を特定して自動修正する Plugin。FDE 運用における「クライアント・PdM からのフィードバック → 実装反映」のループを自動化する。Vercel MCP 経由でコメントを取得し、修正提案 → 承認 → commit + push まで一気通貫。",
+  "author": {
+    "name": "Naoya Miura"
+  },
+  "keywords": [
+    "vercel",
+    "toolbar",
+    "feedback",
+    "comments",
+    "review-loop",
+    "fde"
+  ]
+}
