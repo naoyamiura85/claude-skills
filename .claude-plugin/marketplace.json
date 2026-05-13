@@ -12,9 +12,18 @@
     {
       "name": "image-gen",
       "source": "./plugins/image-gen",
+      "version": "0.1.0",
       "description": "Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使い、Web上の実在画像と見分けがつかないレベルのリアリティを目指した画像生成を行うスキル群。ペルソナ画像・ヒーロー画像・商品画像・提案資料用ビジュアルの生成に使用する。",
       "category": "content-creation",
       "tags": ["image-generation", "gemini", "nano-banana-pro", "persona", "marketing"]
+    },
+    {
+      "name": "fde-scaffold",
+      "source": "./plugins/fde-scaffold",
+      "version": "0.1.0",
+      "description": "FDE 標準の Next.js 16 + Tailwind v4 + shadcn/ui エンタープライズプロト雛形を /fde-init で生成。CLAUDE.md・SessionStart hook・extraKnownMarketplaces などの FDE 共通規約を自動配置する。",
+      "category": "scaffolding",
+      "tags": ["scaffold", "next.js", "tailwind", "shadcn", "fde", "prototype"]
     }
   ]
 }

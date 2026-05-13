@@ -1,0 +1,30 @@
+{
+  "$schema": "https://claude.ai/schemas/settings.json",
+  "extraKnownMarketplaces": {
+    "claude-skills": {
+      "source": "github",
+      "owner": "naoyamiura85",
+      "repo": "claude-skills"
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": ".claude/hooks/session-start.sh",
+        "mode": "sync",
+        "timeout": 60000
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pnpm:*)",
+      "Bash(pnpm dlx shadcn@latest *)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

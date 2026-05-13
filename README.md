@@ -1,79 +1,114 @@
 # FDE Claude Skills Marketplace
 
-FDE人材プロジェクト向けの Claude Code Plugin Marketplace。
-提案資料・PoC・モックアップ制作を加速するスキル群を、Plugin Marketplace 形式で配布する。
+電通 FDE 人材プロジェクト向けの Claude Code Plugin Marketplace。
+クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、
+FDE が日常で踏むワークフローを Plugin として配布する。
 
 ## インストール手順
 
-Claude Code 上で以下のコマンドを実行すると、このマーケットプレイスが追加されます。
+Claude Code 上で以下のコマンドを実行すると、このマーケットプレイスが追加される:
 
 ```
 /plugin marketplace add naoyamiura85/claude-skills
 ```
 
-追加後、`/plugin` コマンドから利用したいプラグインを選択してインストールしてください。
-
-### image-gen プラグインのインストール例
+その後、利用したい Plugin をインストール:
 
 ```
-/plugin install image-gen@fde-claude-skills
+/plugin install fde-scaffold@claude-skills
+/plugin install image-gen@claude-skills
 ```
 
-インストール後、Claude Code 上で以下のようなキーワードを使うと自動的にスキルが起動します。
+または、プロジェクトの `.claude/settings.json` で
+`extraKnownMarketplaces.claude-skills` を宣言済みなら、`marketplace add` は不要で
+`install` だけで使える (`fde-scaffold` で生成したプロジェクトは自動的にこの状態になる)。
 
-- 「ペルソナ画像を作って」
-- 「ヒーロー画像を生成」
-- 「商品画像を差し替え」
-- 「ピッチデック用のアイキャッチを作って」
-- 「Nano Banana で画像を作って」
+## 提供 Plugin
 
-## 提供プラグイン
+### 汎用層 (FDE 共通の道具)
 
-| プラグイン | 説明 |
+| Plugin | 説明 |
 | --- | --- |
-| [`image-gen`](./plugins/image-gen) | Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使った高リアリティ画像生成スキル。ペルソナ・ヒーロー・商品・提案資料用ビジュアルを、Web上の実在画像と見分けがつかないレベルで生成する。 |
+| [`image-gen`](./plugins/image-gen) | Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使った高リアリティ画像生成。ペルソナ・ヒーロー・商品・提案資料用ビジュアルを、Web 上の実在画像と見分けがつかないレベルで生成する。 |
+
+### FDE 共通層 (クライアントピッチ前提)
+
+| Plugin | 説明 |
+| --- | --- |
+| [`fde-scaffold`](./plugins/fde-scaffold) | `/fde-init` で新規エンタープライズプロト雛形を 1 コマンド生成。Next.js 16 + Tailwind v4 + shadcn/ui + pnpm の FDE 標準スタックに、CLAUDE.md・SessionStart hook・`extraKnownMarketplaces` 連携を同梱。 |
+
+### ロードマップ (順次追加)
+
+- `shadcn-helper` — shadcn コンポーネント追加の対話ヘルパー
+- `mockdata-ja` — 日本語ビジネス文脈モックデータ生成
+- `fde-office-hours` — Naoya 3 原則ベースの構造的問題設定
+- `fde-pitch-review` — クライアントピッチ前の多視点レビュー (CMO / CTO / CD)
+- `fde-design-review` — UI/UX デザイン品質レビュー
+- `fde-ship` — デプロイ前チェックと Vercel デプロイ統合
+- `fde-vercel-toolbar-loop` — Vercel Toolbar コメント自動取り込み
 
 ## 前提条件
 
 ### 共通
 
 - Claude Code が利用できる環境
-- Plugin Marketplace 機能が有効化されていること
+- Plugin Marketplace 機能が有効
 
-### `image-gen` プラグイン固有
+### `image-gen`
 
-- 環境変数 `GEMINI_API_KEY` が設定されていること
-- ネットワーク: `*.googleapis.com` への接続が許可されていること
-- Bash で `curl`, `jq`, `base64` が使えること
-- 1枚あたり約 $0.10 のコストが発生することを許容できること
+- 環境変数 `GEMINI_API_KEY` が設定済み
+- ネットワーク: `*.googleapis.com` への接続が許可されている
+- Bash で `curl`, `jq`, `base64` が使える
+- 1 枚あたり約 $0.10 のコストを許容できる
+
+### `fde-scaffold`
+
+- Node.js 20+
+- pnpm (corepack 経由で自動取得)
+- Git
+- (任意) Vercel CLI / GitHub CLI
 
 ## ディレクトリ構成
 
-```
+```text
 claude-skills/
 ├── .claude-plugin/
 │   └── marketplace.json
 ├── plugins/
-│   └── image-gen/
-│       ├── .claude-plugin/
-│       │   └── plugin.json
-│       └── skills/
-│           └── image-gen/
-│               └── SKILL.md
+│   ├── image-gen/
+│   │   ├── .claude-plugin/plugin.json
+│   │   └── skills/image-gen/SKILL.md
+│   └── fde-scaffold/
+│       ├── .claude-plugin/plugin.json
+│       ├── commands/fde-init.md
+│       ├── skills/fde-scaffold/SKILL.md
+│       ├── templates/                # 18 個の .template ファイル
+│       └── README.md
 └── README.md
 ```
 
 ## 開発・コントリビュート
 
-新しいスキル・プラグインを追加する場合は次の手順で進めてください。
+新しい Plugin を追加する場合の手順:
 
 1. `plugins/<plugin-name>/` ディレクトリを作成
-2. `plugins/<plugin-name>/.claude-plugin/plugin.json` でプラグインのメタデータを宣言
-3. `plugins/<plugin-name>/skills/<skill-name>/SKILL.md` を追加(フロントマターに `name` と `description` を記載)
-4. ルートの `.claude-plugin/marketplace.json` の `plugins` 配列にエントリを追加
-5. プルリクエストを作成
+2. `plugins/<plugin-name>/.claude-plugin/plugin.json` でプラグインメタデータを宣言
+3. 必要なコンポーネント (`commands/`, `skills/`, `agents/`, `hooks/`, `templates/`) を配置
+4. `plugins/<plugin-name>/README.md` で使い方を説明
+5. ルートの `.claude-plugin/marketplace.json` の `plugins` 配列に新規エントリを追加
+6. ルートの `README.md` の Plugin 一覧を更新
+7. プルリクエストを作成
+
+詳細な命名規則:
+
+- プレフィックスなし — 汎用層 (例: `image-gen`, `shadcn-helper`)
+- `fde-*` — FDE 共通層 (例: `fde-scaffold`, `fde-pitch-review`)
+- `client-*` — クライアント固有層 (将来用)
 
 ## ライセンス・利用範囲
 
-- 本リポジトリのスキルは FDE 人材プロジェクト内部での利用を想定しています。
-- `image-gen` プラグインで生成される画像は、社内資料・PoC・提案資料用途を主眼としています。本番サービス利用時は、商標・著作権・肖像権の確認、および実写素材の利用を推奨します。
+- 本リポジトリの Plugin は FDE 人材プロジェクト内部での利用を想定。
+- `image-gen` で生成される画像は、社内資料・PoC・提案資料用途を主眼にしている。
+  本番サービス利用時は、商標・著作権・肖像権の確認と、実写素材の利用を推奨。
+- `fde-scaffold` で生成されるプロジェクトは「プロト前提」(`typescript.ignoreBuildErrors: true` 等)。
+  本番リリース時には設定の見直しが必要。

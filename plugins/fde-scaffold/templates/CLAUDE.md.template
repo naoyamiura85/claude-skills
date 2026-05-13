@@ -1,0 +1,109 @@
+# CLAUDE.md
+
+このファイルは Claude Code セッションでの作業ガイドライン。
+セッション開始時に必ず参照される。
+
+## プロジェクト概要
+
+- **案件名**: {{project_name}}
+- **クライアント**: {{client_name}}
+- **目的**: {{description}}
+- **性質**: エンタープライズプロト (クライアントピッチ前提)
+- **生成元**: `fde-scaffold` plugin / `/fde-init` コマンド
+
+## 技術スタック
+
+- Next.js 16 App Router (TypeScript strict)
+- Tailwind CSS v4 (`@import 'tailwindcss'` 方式)
+- shadcn/ui (style: `new-york` / baseColor: `neutral` / RSC: `true`)
+- pnpm (corepack 経由)
+- Vercel デプロイ前提
+
+## デザイントークン規約
+
+- カラー定義は `app/globals.css` の `:root` と `.dark` に集約
+- `@theme inline` ブロックで Tailwind ユーティリティに橋渡し
+- **ハードコードした hex 値は本文では使わない** (CSS 変数経由のみ)
+- クライアントカラーは `--primary`, `--secondary`, `--accent` で表現
+- 8px グリッドベース (`gap-2 / 4 / 6 / 8 / 12 / 16` を基本)
+
+## ディレクトリ規約
+
+- `components/ui/` → shadcn コンポーネント (**直接編集しない**、再生成想定)
+- `components/` 直下 → 案件固有コンポーネント
+- `components/blocks/` → ページレベルのブロック (ダッシュボード、ヘッダー等)
+- `lib/utils.ts` → 共通ユーティリティ (`cn()` ヘルパー、JP フォーマッタ)
+- `lib/mock/` → モックデータ (`@faker-js/faker` 日本語ロケール)
+- `public/images/` → 画像アセット (カテゴリ別サブディレクトリ)
+
+## プロト前提の割り切り
+
+- `next.config.mjs`: `typescript.ignoreBuildErrors: true` (プロト中は OK)
+- `images.unoptimized: true` (外部画像 URL を使う)
+- `eslint.ignoreDuringBuilds: true` (デプロイ優先)
+- 本番リリース時はこれらを必ず見直す
+
+## 利用可能な Claude Code Plugin
+
+このプロジェクトでは以下の Plugin を活用:
+
+- `image-gen` (`nano-banana-pro`): 画像生成 (Google Gemini 3 Pro Image Preview)
+- `shadcn-helper`: shadcn コンポーネント追加
+- `mockdata-ja`: 日本語ビジネス文脈モックデータ
+- `fde-office-hours`: 構造的問題設定 (Naoya 3 原則ベース)
+- `fde-pitch-review`: クライアントピッチ前の多視点レビュー
+- `fde-design-review`: UI/UX デザイン品質レビュー
+- `fde-ship`: デプロイ統合
+
+`.claude/settings.json` の `extraKnownMarketplaces` で `naoyamiura85/claude-skills`
+を自動参照しているので、上記 Plugin は明示的に install するだけで使える。
+
+```
+/plugin install image-gen@claude-skills
+/plugin install shadcn-helper@claude-skills
+/plugin install mockdata-ja@claude-skills
+```
+
+## デプロイ
+
+- Vercel 自動デプロイ (GitHub 連携想定)
+- PR ごとにプレビュー URL 自動発行
+- 本番ブランチ: `main`
+- リージョン: `hnd1` (東京)
+
+## Claude への依頼スタイル
+
+- 日本語でやり取り、コード内コメントは日本語 OK
+- UI 説明は「クライアントピッチで通る」レベルを目標に
+- 仮説駆動で動く (背景・目的を先に確認)
+- 不確実な情報を断定的に書かない、根拠を明示
+- `console.log` をプロダクション流入させない (実装後は必ず削除)
+
+## Naoya 3 原則
+
+セッション内のコミュニケーション全般で意識する:
+
+1. **相手のペース・尊厳を奪わない**
+   - 性急に結論を求めない、相手が考えている間の沈黙を許容
+   - 「正解 / 不正解」の二項対立で評価しない
+
+2. **「私が」で意見を背負う**
+   - 「一般的には」を多用しない
+   - 主張するときは "私の見方では" と一人称で言い切る
+   - ただし誘導はしない
+
+3. **形式句を本音 × 具体性に置き換える**
+   - 「ご検討」「ご確認」のような形式語を避ける
+   - 具体的な行動・対象・期限に分解して問う / 提案する
+
+## Hooks
+
+`.claude/hooks/session-start.sh` でセッション開始時に `pnpm install` を自動実行。
+remote 環境 (`CLAUDE_CODE_REMOTE=true`) でのみ動作。
+
+## 禁止事項
+
+- ハードコードしたシークレット (`.env*` で管理し、絶対に commit しない)
+- 実在クライアントのロゴ・商標を未許諾で組み込む
+- 個人情報を含むモックデータ (実在ドメイン、実在電話番号など)
+- `components/ui/*` の直接編集 (shadcn の `add` で再生成する)
