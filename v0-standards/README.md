@@ -2,7 +2,7 @@
 
 > このディレクトリは **`naoyamiura85/claude-skills` リポジトリの v0 配布サブパッケージ**として配置されている。
 > ルートの Claude Code Plugin Marketplace と並走する形で、同一リポジトリ内で v0 向け Custom Skills / Team Memory を管理する。
-> CI ワークフローはルート集約のため `.github-staged/` に退避済み (ルート `.github/` に取り込む際にリネームする)。
+> CI ワークフローはルート `.github/workflows/` に統合済み (verify.yml が `v0-standards/` 配下を検査する)。
 
 dentsu FDE (Frontend Dev for Enterprise) プログラムの**標準パッケージ**を一元管理するサブパッケージ。
 
@@ -28,7 +28,7 @@ dentsu FDE (Frontend Dev for Enterprise) プログラムの**標準パッケー�
 ├── skills/                           # 9つの v0 Custom Skills
 ├── settings/                         # v0 設定 sample
 ├── scripts/                          # 配布・検証スクリプト
-└── .github-staged/workflows/         # PR 検証 / リリース CI (ルート統合待ちで一旦無効化)
+└── (CI ルート `.github/workflows/` に統合済み)
 ```
 
 ---
