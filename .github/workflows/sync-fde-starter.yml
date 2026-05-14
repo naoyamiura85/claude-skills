@@ -1,0 +1,107 @@
+name: Sync templates to fde-starter
+
+# fde-scaffold/templates/ に変更があったら、その内容を fde-starter リポジトリに
+# 展開・プレースホルダ置換した上で、自動 PR を作る。
+#
+# 必要シークレット (Settings → Secrets and variables → Actions):
+# - FDE_STARTER_TOKEN: fde-starter リポジトリへの push 権限がある PAT
+#                      (contents:write + pull-requests:write のスコープが必要)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/fde-scaffold/templates/**"
+      - ".github/workflows/sync-fde-starter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout claude-skills
+        uses: actions/checkout@v4
+        with:
+          path: claude-skills
+
+      - name: Checkout fde-starter
+        uses: actions/checkout@v4
+        with:
+          repository: naoyamiura85/fde-starter
+          token: ${{ secrets.FDE_STARTER_TOKEN }}
+          path: fde-starter
+
+      - name: Render templates into fde-starter
+        working-directory: fde-starter
+        env:
+          PROJECT_NAME: fde-starter
+          CLIENT_NAME: internal
+          DESCRIPTION: "FDE 標準 Next.js 16 + Tailwind v4 + shadcn プロト雛形。Use this template で複製し、Claude Code Web で開けば即開発を始められる"
+        run: |
+          set -euo pipefail
+
+          TEMPLATES=../claude-skills/plugins/fde-scaffold/templates
+          YEAR=$(date +%Y)
+
+          mkdir -p app components/ui components/blocks lib/mock public/images .claude/hooks
+
+          cp "$TEMPLATES/package.json.template"          ./package.json
+          cp "$TEMPLATES/tsconfig.json.template"         ./tsconfig.json
+          cp "$TEMPLATES/next.config.mjs.template"       ./next.config.mjs
+          cp "$TEMPLATES/postcss.config.mjs.template"    ./postcss.config.mjs
+          cp "$TEMPLATES/components.json.template"       ./components.json
+          cp "$TEMPLATES/globals.css.template"           ./app/globals.css
+          cp "$TEMPLATES/layout.tsx.template"            ./app/layout.tsx
+          cp "$TEMPLATES/page.tsx.template"              ./app/page.tsx
+          cp "$TEMPLATES/utils.ts.template"              ./lib/utils.ts
+          cp "$TEMPLATES/mock-index.ts.template"         ./lib/mock/index.ts
+          cp "$TEMPLATES/gitignore.template"             ./.gitignore
+          cp "$TEMPLATES/npmrc.template"                 ./.npmrc
+          cp "$TEMPLATES/nvmrc.template"                 ./.nvmrc
+          cp "$TEMPLATES/vercel.json.template"           ./vercel.json
+          cp "$TEMPLATES/CLAUDE.md.template"             ./CLAUDE.md
+          cp "$TEMPLATES/session-start.sh.template"      ./.claude/hooks/session-start.sh
+          chmod +x ./.claude/hooks/session-start.sh
+
+          # NOTE: README.md と .claude/settings.json は fde-starter 側で
+          # 「Use this template」向けに手書きしているので上書きしない
+
+          find . -type f \( \
+              -name "*.json" -o -name "*.ts" -o -name "*.tsx" \
+              -o -name "*.mjs" -o -name "*.md" -o -name "*.css" \
+              -o -name "*.sh" -o -name ".gitignore" -o -name ".npmrc" \
+              -o -name ".nvmrc" \
+            \) -not -path "./.git/*" -not -path "./.github/*" \
+            -not -path "./README.md" -not -path "./.claude/settings.json" | while read f; do
+            sed -i.bak \
+              -e "s|{{project_name_kebab}}|${PROJECT_NAME}|g" \
+              -e "s|{{project_name}}|${PROJECT_NAME}|g" \
+              -e "s|{{client_name}}|${CLIENT_NAME}|g" \
+              -e "s|{{description}}|${DESCRIPTION}|g" \
+              -e "s|{{year}}|${YEAR}|g" \
+              "$f"
+            rm -f "${f}.bak"
+          done
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          path: fde-starter
+          token: ${{ secrets.FDE_STARTER_TOKEN }}
+          branch: chore/sync-from-claude-skills
+          commit-message: |
+            chore: sync templates from naoyamiura85/claude-skills@${{ github.sha }}
+          title: "chore: sync templates from claude-skills"
+          body: |
+            `naoyamiura85/claude-skills` の `plugins/fde-scaffold/templates/` に
+            変更があったので、レンダリング結果を取り込む自動 PR。
+
+            - 元コミット: https://github.com/naoyamiura85/claude-skills/commit/${{ github.sha }}
+            - 上書きしないファイル: `README.md`, `.claude/settings.json`
+              (これらは fde-starter 側で「Use this template」向けに調整済み)
+
+            内容を確認の上、merge してください。
+          delete-branch: true

@@ -4,16 +4,28 @@
 クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、
 FDE が日常で踏むワークフローを 9 つの Plugin として配布する。
 
-## クイックスタート
+## クイックスタート (30 秒)
 
-Claude Code 上で以下を実行:
+新規プロト案件を立ち上げる最速ルート: 姉妹リポジトリ **[`fde-starter`](https://github.com/naoyamiura85/fde-starter)** をテンプレートとして使う。
+
+[![Use this template](https://img.shields.io/badge/Use%20this%20template-fde--starter-2563eb?logo=github)](https://github.com/naoyamiura85/fde-starter/generate)
+
+1. 上のバッジから「Use this template」→ 新しいリポジトリ名を入力
+2. 作成されたリポジトリを [claude.ai/code](https://claude.ai/code) で開く
+3. SessionStart Hook が `pnpm install` を自動実行 → そのまま `pnpm dev` で `localhost:3000` 起動
+
+`fde-starter` には `.claude/settings.json` の `extraKnownMarketplaces` + 9 `enabledPlugins` + SessionStart Hook が同梱済みなので、本 marketplace の全 Plugin が **何もインストール作業せずに使える**。
+
+### 既存プロジェクトに追加する場合
+
+Claude Code (デスクトップ / Web) 上で以下を実行:
 
 ```text
 /plugin marketplace add naoyamiura85/claude-skills
 /plugin install fde-scaffold@claude-skills
 ```
 
-その後、空ディレクトリで `/fde-init` を実行すると、Next.js 16 + Tailwind v4 + shadcn の FDE 標準プロトが 5 分以内に立ち上がる。生成されたプロジェクトには `.claude/settings.json` の `extraKnownMarketplaces` で `claude-skills` が自動登録されているので、以降は `/plugin install <name>@claude-skills` だけで他の Plugin が使える。
+その後、空ディレクトリで `/fde-init` を実行すると、`fde-starter` と同等のスタックがその場で展開される。
 
 ## 提供 Plugin (全 9 個)
 
