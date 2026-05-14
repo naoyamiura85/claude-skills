@@ -1,0 +1,86 @@
+{
+  "allow": [
+    "Bash(ls:*)",
+    "Bash(find:*)",
+    "Bash(cat:*)",
+    "Bash(head:*)",
+    "Bash(tail:*)",
+    "Bash(tree:*)",
+    "Bash(wc:*)",
+    "Bash(cd:*)",
+    "Bash(grep:*)",
+    "Bash(rg:*)",
+    "Bash(jq:*)",
+    "Bash(echo:*)",
+    "Bash(whoami)",
+    "Bash(pwd)",
+    "Bash(date)",
+    "Bash(env)",
+    "Bash(which:*)",
+
+    "Bash(git:status)",
+    "Bash(git:status:*)",
+    "Bash(git:diff:*)",
+    "Bash(git:log:*)",
+    "Bash(git:show:*)",
+    "Bash(git:branch:*)",
+    "Bash(git:remote:-v)",
+
+    "Bash(pnpm:install)",
+    "Bash(pnpm:run:*)",
+    "Bash(pnpm:exec:*)",
+    "Bash(pnpm:lint)",
+    "Bash(pnpm:lint:*)",
+    "Bash(pnpm:typecheck)",
+    "Bash(pnpm:test:*)",
+    "Bash(pnpm:build)",
+    "Bash(pnpm:dev)",
+
+    "Bash(node:*)",
+    "Bash(npx:shadcn*)",
+    "Bash(npx:tsx:*)",
+
+    "Bash(mkdir:*)",
+    "Bash(touch:*)",
+    "Bash(cp:*)",
+    "Bash(unzip:*)",
+    "Bash(zip:*)"
+  ],
+  "ask": [
+    "Bash(git:add:*)",
+    "Bash(git:commit:*)",
+    "Bash(git:push:*)",
+    "Bash(git:checkout:*)",
+    "Bash(git:reset:*)",
+    "Bash(git:rebase:*)",
+    "Bash(git:merge:*)",
+
+    "Bash(pnpm:add:*)",
+    "Bash(pnpm:remove:*)",
+    "Bash(pnpm:update:*)",
+    "Bash(pnpm:db:push)",
+    "Bash(pnpm:db:migrate)",
+    "Bash(pnpm:db:generate)",
+
+    "Bash(rm:*)",
+    "Bash(mv:*)",
+
+    "Bash(vercel:*)",
+    "Bash(curl:*)",
+    "Bash(wget:*)"
+  ],
+  "deny": [
+    "Bash(sudo:*)",
+    "Bash(su:*)",
+    "Bash(rm:-rf:/*)",
+    "Bash(rm:-rf:~)",
+    "Bash(rm:-rf:~/*)",
+    "Bash(rm:-rf:.git*)",
+    "Bash(chmod:777:*)",
+    "Read(./.env)",
+    "Read(./.env.local)",
+    "Read(./secrets/**)",
+    "Read(**/*.pem)",
+    "Read(**/id_rsa*)"
+  ]
+}
