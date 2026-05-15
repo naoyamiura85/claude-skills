@@ -46,6 +46,20 @@ Claude Code 上で以下を実行:
 | [`docs/fde-stack.md`](./docs/fde-stack.md) | FDE 標準スタック (Next.js 16 + Tailwind v4 + shadcn + pnpm + Vercel) とディレクトリ規約 |
 | [`docs/naoya-three-principles.md`](./docs/naoya-three-principles.md) | コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` CD agent / `fde-scaffold` CLAUDE.md が参照) |
 
+## v0 配布レイヤー (`v0-standards/`)
+
+Claude Code Plugin と並走する **v0 Custom Skills + Team Memory** の配布パッケージを [`v0-standards/`](./v0-standards) に同居させている。
+
+| 項目 | 内容 |
+| --- | --- |
+| 用途 | v0 (Vercel 製 AI ツール) 用の MEMORY.md / conventions / Custom Skills を一元管理 |
+| 配布物 | `v0-standards/scripts/build-zips.sh` → `v0-standards/dist/` に個別 9 zip + `bundle.zip` |
+| 含む skill | `ai-streaming-route` / `device-frame-preview` / `format-helpers` / `mojibake-guard` / `multi-client-dashboard` / `fde-scaffold` / `mockdata-ja` / `fde-design-review` / `fde-pitch-review` |
+| 検証 | `bash v0-standards/scripts/verify.sh` (文字化け・行数・固有名チェック) |
+| CI | `.github/workflows/verify.yml` が PR / main push で自動実行 |
+
+Claude Code 側の Plugin と内容は意図的に重複する箇所がある (`fde-scaffold` / `fde-design-review` / `fde-pitch-review` / `mockdata-ja`) — 配布先プラットフォーム別に最適化された別実装として共存している。
+
 ## 推奨ワークフロー
 
 ```text
@@ -255,6 +269,7 @@ claude-skills/
 │   ├── fde-design-review/               # /fde-design-review + 3 references
 │   ├── fde-ship/                        # /fde-ship + deployment-checklist + hook
 │   └── fde-vercel-toolbar-loop/         # /fde-toolbar-pull + skill
+├── v0-standards/                        # v0 配布レイヤー (memory + 9 skills + scripts)
 └── README.md
 ```
 
