@@ -4,16 +4,246 @@
 クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、
 FDE が日常で踏むワークフローを 9 つの Plugin として配布する。
 
-## クイックスタート
+## 対応環境とインストールアプローチ
 
-Claude Code 上で以下を実行:
+Claude Code は 4 つのフォームファクタで利用できる。本 marketplace は全てに対応するが、**設定の永続化モデルが Web と他で異なる** ので、最初に環境別の推奨フローを押さえる。
+
+| 環境 | 設定の永続化 | 推奨インストール方式 |
+| --- | --- | --- |
+| **Claude Code Web** ([claude.ai/code](https://claude.ai/code)) | ❌ セッション毎に sandbox がリセット | プロジェクトに `.claude/settings.json` を埋め込む方式 (実質必須) |
+| **Claude Code Desktop App** (Mac / Windows) | ✅ `~/.claude/` にユーザー設定が永続 | `/plugin marketplace add` を一度実行で OK |
+| **Claude Code CLI** (ターミナル) | ✅ 同上 | 同上 |
+| **IDE 拡張** (VS Code, JetBrains) | ✅ 同上 | 同上 |
+
+つまり **「Web 版だけが異質、Desktop App / CLI / IDE は 1 パターン」**。Web 版を使うか、ローカルで Claude Code を動かすかで読むセクションが変わる:
+
+- **Web 版を使う場合** → 次節 [「Claude Code Web (claude.ai/code) での使い方」](#claude-code-web-claudeaicode-での使い方)
+- **Desktop App / CLI / IDE を使う場合** → その後の [「Claude Code Desktop App / CLI での使い方」](#claude-code-desktop-app--cli-での使い方)
+- **新規プロト案件を 5 分で立ち上げたい** → [`fde-scaffold`](./plugins/fde-scaffold) の `/fde-init` を使う
+
+---
+
+## Claude Code Web (claude.ai/code) での使い方
+
+[claude.ai/code](https://claude.ai/code) は **GitHub リポジトリをセッション単位で開く** Web 版 Claude Code。ブラウザだけで開発が完結する一方、**セッション終了時にユーザー設定 (`~/.claude/`) も sandbox 環境も丸ごと消える** ので、ローカル環境とは違うセットアップが必要になる。
+
+### Step 0. Web セッションを開く
+
+1. [claude.ai/code](https://claude.ai/code) にアクセスしてサインイン
+2. 初回は GitHub 連携を許可 (Private リポジトリにアクセスしたい場合は、対象リポジトリにアクセス権限を付与)
+3. 開きたいリポジトリを選択 → 新規セッション開始
+4. sandbox にリポジトリが自動 clone され、チャット画面が立ち上がる
+
+ここまでは Plugin の話とは関係ない通常のフロー。問題はここから先。
+
+### Web 版の設定永続化モデル (重要)
+
+Desktop App / CLI では `/plugin marketplace add naoyamiura85/claude-skills` を **一度だけ** 叩けばユーザー設定ファイル (`~/.claude/config.json` 等) に保存され、次回以降のセッションでも有効。Web 版にはこの「ユーザー設定の永続化」がない:
+
+- 各 Web セッションは **新しい sandbox 環境** で開始
+- `~/.claude/` も毎セッションでリセット
+- → 「セッション内で `/plugin marketplace add` を叩く」のは可能だが、**次のセッションでまた同じことをやる羽目になる**
+
+したがって Web 版で本 marketplace を継続利用する場合、**「リポジトリ内の `.claude/settings.json` に設定を埋め込む」のが唯一の現実解**。Web セッション開始時にこのファイルがあれば、Claude Code がそれを読んで marketplace を自動登録する。
+
+### 方法 A: プロジェクトに埋め込む (推奨・継続利用向け)
+
+Claude Code Web で開く GitHub リポジトリの直下に `.claude/settings.json` を置く:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "claude-skills": {
+      "source": "github",
+      "owner": "naoyamiura85",
+      "repo": "claude-skills"
+    }
+  },
+  "enabledPlugins": {
+    "fde-scaffold@claude-skills": true,
+    "shadcn-helper@claude-skills": true,
+    "mockdata-ja@claude-skills": true,
+    "image-gen@claude-skills": true,
+    "fde-office-hours@claude-skills": true,
+    "fde-pitch-review@claude-skills": true,
+    "fde-design-review@claude-skills": true,
+    "fde-ship@claude-skills": true,
+    "fde-vercel-toolbar-loop@claude-skills": true
+  }
+}
+```
+
+各キーの役割:
+
+- **`extraKnownMarketplaces`** — リポジトリ外の marketplace を Claude Code に教える設定。キー名 (`claude-skills`) が後述の `enabledPlugins` で `<plugin>@claude-skills` の `@` 以降になる
+- **`enabledPlugins`** — セッション起動と同時に有効化される Plugin の一覧。`true` を `false` にすれば無効化 (またはエントリ削除)
+- 9 個全部入れる必要はない。プロジェクトで必要な Plugin だけ `true` に絞ってよい
+
+これをコミット & push しておけば、**次回 Web セッションを開いた時点で全 Plugin が即使える状態**になる:
+
+```bash
+git add .claude/settings.json
+git commit -m "chore: enable claude-skills marketplace on web sessions"
+git push
+```
+
+> 💡 `fde-scaffold` の `/fde-init` で生成されたプロジェクトには、この `.claude/settings.json` が **既に同梱済み**。何もしなくてもそのまま Web で動く。
+
+### SessionStart Hook で `pnpm install` を自動化
+
+Web sandbox は毎セッション空っぽから始まる → `node_modules/` も毎回ない → ターミナルから `pnpm install` を毎回手動で叩く運用は煩わしい。SessionStart Hook を追加すると、セッション開始時に自動で `pnpm install` が走る。
+
+`.claude/settings.json` に追記:
+
+```json
+{
+  "extraKnownMarketplaces": { /* 上と同じ */ },
+  "enabledPlugins": { /* 上と同じ */ },
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": ".claude/hooks/session-start.sh",
+        "mode": "sync",
+        "timeout": 60000
+      }
+    ]
+  }
+}
+```
+
+`.claude/hooks/session-start.sh`:
+
+```bash
+#!/bin/bash
+set -e
+
+# Web sandbox 内でのみ動かす (ローカル環境では何もしない)
+if [ -n "$CLAUDE_CODE_REMOTE" ] && [ -f "package.json" ]; then
+  if [ -f "pnpm-lock.yaml" ]; then
+    corepack enable && pnpm install --frozen-lockfile
+  else
+    corepack enable && pnpm install
+  fi
+fi
+```
+
+実行権限を付けてコミット:
+
+```bash
+chmod +x .claude/hooks/session-start.sh
+git add .claude/
+git commit -m "chore: auto pnpm install on claude code web sessions"
+git push
+```
+
+ポイント:
+
+- **`CLAUDE_CODE_REMOTE`** 環境変数は Web 版でのみセットされる。Desktop / CLI では未定義なので hook がスキップされる → **ローカルと Web 両方で同じ設定ファイルを使える**
+- `timeout: 60000` (60秒) でタイムアウト。重い依存があるプロジェクトは `120000` に上げる
+- `corepack enable` で pnpm が自動で有効化されるので、pnpm が無い sandbox でも動く
+
+### 方法 B: セッション内で都度入れる (お試し用)
+
+既存プロジェクトで Plugin を試したいだけ、設定ファイルを汚したくない場合は、Web セッションのチャットで:
 
 ```text
 /plugin marketplace add naoyamiura85/claude-skills
 /plugin install fde-scaffold@claude-skills
 ```
 
-その後、空ディレクトリで `/fde-init` を実行すると、Next.js 16 + Tailwind v4 + shadcn の FDE 標準プロトが 5 分以内に立ち上がる。生成されたプロジェクトには `.claude/settings.json` の `extraKnownMarketplaces` で `claude-skills` が自動登録されているので、以降は `/plugin install <name>@claude-skills` だけで他の Plugin が使える。
+ただし Web セッション終了時に状態が消えるので、次回セッションで同じコマンドを再入力する必要がある。継続的に使うなら方法 A 推奨。
+
+### セッション内で動作確認
+
+設定が効いているかは Web セッション内で以下を叩いて確認:
+
+```text
+/plugin marketplace list    # claude-skills が表示されるか
+/plugin list                # 有効化された Plugin が表示されるか
+```
+
+### Web 版で外部 API を使う Plugin の環境変数
+
+外部 API を呼ぶ Plugin は事前に Web 版設定で環境変数を登録する必要がある:
+
+| Plugin | 環境変数 | 登録先 |
+| --- | --- | --- |
+| `image-gen` | `GEMINI_API_KEY` | claude.ai/code の設定 → Environment variables |
+| `fde-ship` | `VERCEL_TOKEN` (Vercel CLI 直叩きの場合) | 同上 (Vercel MCP 接続なら不要) |
+| `fde-vercel-toolbar-loop` | (Vercel MCP 接続のみ) | claude.ai/code の MCP 設定 |
+
+### つまずきがちなポイント
+
+| 症状 | 対処 |
+| --- | --- |
+| `/plugin marketplace add` でリポジトリが見つからない | Private リポジトリの場合、Web 側の GitHub 連携で該当リポジトリへのアクセス権限を有効化 |
+| `enabledPlugins` を書いたのに反映されない | `extraKnownMarketplaces` のキーと `enabledPlugins` の `@` 以降が一致しているか確認 (両方とも `claude-skills`) |
+| `image-gen` が動かない | `GEMINI_API_KEY` が Web 版の Environment variables に登録されているか |
+| `pnpm install` が timeout | `session-start.sh` の `timeout` を `120000` (120秒) 等に増やす |
+| セッション毎にコマンド入力が必要 | 方法 A (`.claude/settings.json` 埋め込み) に切り替える |
+| `enabledPlugins` を書いたが特定の Plugin だけ無効化したい | エントリを `false` にする (またはキー削除)。reload で反映 |
+| プロト雛形をゼロから立ち上げたい | 既存リポジトリで `/fde-init` を実行 (`fde-scaffold`)。生成物は `.claude/settings.json` 同梱で次回 Web セッションも即動く |
+
+---
+
+## Claude Code Desktop App / CLI での使い方
+
+Claude Code Desktop App (Mac/Windows) と CLI (ターミナル) は **ユーザー設定が `~/.claude/` に永続化される** ため、Web 版と違って「1 回のセットアップで全プロジェクトで使える」モデル。VS Code / JetBrains の IDE 拡張も同じ仕組み。
+
+### Step 1. marketplace を追加 (一度だけ)
+
+Claude Code を起動して以下を実行:
+
+```text
+/plugin marketplace add naoyamiura85/claude-skills
+```
+
+これでユーザー設定ファイルに marketplace の URL が記録され、**次回以降の全セッションで認識される**。
+
+### Step 2. Plugin をインストール
+
+必要な Plugin を入れる:
+
+```text
+/plugin install fde-scaffold@claude-skills
+/plugin install image-gen@claude-skills
+/plugin install shadcn-helper@claude-skills
+/plugin install mockdata-ja@claude-skills
+/plugin install fde-office-hours@claude-skills
+/plugin install fde-pitch-review@claude-skills
+/plugin install fde-design-review@claude-skills
+/plugin install fde-ship@claude-skills
+/plugin install fde-vercel-toolbar-loop@claude-skills
+```
+
+これもユーザー設定に記録されるので、別のプロジェクトディレクトリに移動しても同じ Plugin が使える。
+
+### Step 3. (任意) 新規プロト案件の立ち上げ
+
+空ディレクトリで `/fde-init` を実行すると、`fde-scaffold` が Next.js 16 + Tailwind v4 + shadcn の FDE 標準プロト雛形を 5 分以内に展開する。
+
+生成されたプロジェクトには `.claude/settings.json` で `claude-skills` が自動登録 + 9 Plugin の `enabledPlugins` が同梱されているので、**そのプロジェクトを別の人が Web 版 / Desktop で開いた場合も即動く**。
+
+### プロジェクト単位の自動配布 (任意)
+
+チームメンバーが Web 版を併用する、または marketplace add を強要したくない場合、プロジェクト直下の `.claude/settings.json` で同じ Plugin セットを宣言できる:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "claude-skills": {
+      "source": "github",
+      "owner": "naoyamiura85",
+      "repo": "claude-skills"
+    }
+  }
+}
+```
+
+`fde-scaffold` が生成するプロジェクトには既にこれが含まれている。
+
+---
 
 ## 提供 Plugin (全 9 個)
 
@@ -73,172 +303,11 @@ Claude Code 側の Plugin と内容は意図的に重複する箇所がある (`
 
 詳細は [`docs/fde-workflow.md`](./docs/fde-workflow.md) を参照。
 
-## インストール
-
-### マーケットプレイス追加
-
-```text
-/plugin marketplace add naoyamiura85/claude-skills
-```
-
-### 個別 Plugin インストール
-
-```text
-/plugin install fde-scaffold@claude-skills
-/plugin install image-gen@claude-skills
-/plugin install shadcn-helper@claude-skills
-/plugin install mockdata-ja@claude-skills
-/plugin install fde-office-hours@claude-skills
-/plugin install fde-pitch-review@claude-skills
-/plugin install fde-design-review@claude-skills
-/plugin install fde-ship@claude-skills
-/plugin install fde-vercel-toolbar-loop@claude-skills
-```
-
-### プロジェクト単位の自動配布
-
-プロジェクトの `.claude/settings.json` に以下を入れておくと、`marketplace add` 不要で `install` だけで使える:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-skills": {
-      "source": "github",
-      "owner": "naoyamiura85",
-      "repo": "claude-skills"
-    }
-  }
-}
-```
-
-`fde-scaffold` が生成するプロジェクトは、この設定を自動で含む。
-
-## Claude Code Web での使い方
-
-[claude.ai/code](https://claude.ai/code) (Web 版) は **GitHub リポジトリをセッション単位で開く** 形式なので、デスクトップ / CLI 版とは少しセットアップが違う。FDE 用途では「プロジェクトに marketplace を埋め込む方式」が推奨。
-
-### 方法 A: プロジェクトに埋め込む (推奨)
-
-Claude Code Web で開きたい GitHub リポジトリの直下に `.claude/settings.json` を置く:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-skills": {
-      "source": "github",
-      "owner": "naoyamiura85",
-      "repo": "claude-skills"
-    }
-  },
-  "enabledPlugins": {
-    "fde-scaffold@claude-skills": true,
-    "shadcn-helper@claude-skills": true,
-    "mockdata-ja@claude-skills": true,
-    "image-gen@claude-skills": true,
-    "fde-office-hours@claude-skills": true,
-    "fde-pitch-review@claude-skills": true,
-    "fde-design-review@claude-skills": true,
-    "fde-ship@claude-skills": true,
-    "fde-vercel-toolbar-loop@claude-skills": true
-  }
-}
-```
-
-- `extraKnownMarketplaces` のキー `claude-skills` が、`/plugin install x@claude-skills` の `@` 以降になる
-- `enabledPlugins` を書いておくと、Web セッション起動時に自動で有効化される (毎回 `/plugin install` 不要)
-- 必要な Plugin だけ `true` にすれば良い
-
-### SessionStart Hook で依存自動インストール
-
-Web 版は毎セッション新しい sandbox。`pnpm install` を毎回手動で叩くのは煩わしいので、`.claude/settings.json` に hook を追加:
-
-```json
-{
-  "extraKnownMarketplaces": { /* 上と同じ */ },
-  "enabledPlugins": { /* 上と同じ */ },
-  "hooks": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": ".claude/hooks/session-start.sh",
-        "mode": "sync",
-        "timeout": 60000
-      }
-    ]
-  }
-}
-```
-
-`.claude/hooks/session-start.sh`:
-
-```bash
-#!/bin/bash
-set -e
-
-if [ -n "$CLAUDE_CODE_REMOTE" ] && [ -f "package.json" ]; then
-  if [ -f "pnpm-lock.yaml" ]; then
-    corepack enable && pnpm install --frozen-lockfile
-  else
-    corepack enable && pnpm install
-  fi
-fi
-```
-
-権限を付けてコミット:
-
-```bash
-chmod +x .claude/hooks/session-start.sh
-git add .claude/
-git commit -m "chore: enable claude-skills marketplace on web sessions"
-git push
-```
-
-`fde-scaffold` の `/fde-init` で生成されたプロジェクトには、上記の `.claude/settings.json` と `session-start.sh` が **既に同梱済み**。何もしなくてもそのまま Web で動く。
-
-### 方法 B: セッション内で都度入れる
-
-既存プロジェクトで試したいだけ、設定ファイルを汚したくない場合は Web セッションのチャットで:
-
-```text
-/plugin marketplace add naoyamiura85/claude-skills
-/plugin install fde-scaffold@claude-skills
-```
-
-ただし Web セッションは終了時に状態が消えるので、次回セッションで同じコマンドが再度必要。継続利用なら方法 A 推奨。
-
-### 確認コマンド
-
-セッション内で:
-
-```text
-/plugin marketplace list      # claude-skills が表示されるか
-/plugin list                  # 有効化された Plugin が表示されるか
-```
-
-### 環境変数の設定 (Web 版)
-
-Web 版で外部 API を使う Plugin はあらかじめ環境変数を Web 設定で登録しておく:
-
-| Plugin | 環境変数 | 設定先 |
-| --- | --- | --- |
-| `image-gen` | `GEMINI_API_KEY` | Web 版の設定 → Environment variables |
-| `fde-ship` | `VERCEL_TOKEN` (Vercel CLI 直叩きの場合) | 同上 (もしくは Vercel MCP を接続) |
-| `fde-vercel-toolbar-loop` | (Vercel MCP 接続のみ) | Web 版の MCP 設定 |
-
-### つまずきがちなポイント
-
-| 症状 | 対処 |
-| --- | --- |
-| `/plugin marketplace add` でリポジトリが見つからない | リポジトリが Private な場合、Web 側で GitHub 連携 (アクセス権限) を確認 |
-| `enabledPlugins` を書いたのに反映されない | キー名が `extraKnownMarketplaces` のキーと一致しているか (`claude-skills`、`fde-claude-skills` ではない) |
-| `image-gen` が動かない | `GEMINI_API_KEY` が Web の環境変数に登録されているか |
-| `pnpm install` がタイムアウト | `session-start.sh` の `timeout` を `120000` 等に増やす |
-
 ## 前提条件
 
 ### 共通
 
-- Claude Code が利用できる環境
+- Claude Code が利用できる環境 (Web / Desktop / CLI / IDE 拡張のいずれか)
 - Plugin Marketplace 機能が有効
 
 ### Plugin 個別の前提
