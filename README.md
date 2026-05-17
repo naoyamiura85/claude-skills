@@ -81,11 +81,23 @@ Claude Code Web で開く GitHub リポジトリの直下に `.claude/settings.j
 - **`enabledPlugins`** — セッション起動と同時に有効化される Plugin の一覧。`true` を `false` にすれば無効化 (またはエントリ削除)
 - 9 個全部入れる必要はない。プロジェクトで必要な Plugin だけ `true` に絞ってよい
 
-これをコミット & push しておけば、**次回 Web セッションを開いた時点で全 Plugin が即使える状態**になる:
+これをリポジトリに**コミット**しておけば、次回 Web / Desktop / IDE セッションを開いた時点で全 Plugin が即使える状態になる。CLI を使わない人向けに 2 通りの追加方法がある:
+
+#### A-1. GitHub Web UI から追加 (CLI 不要・Desktop UI 派に推奨)
+
+1. github.com で対象リポジトリを開く
+2. **Add file → Create new file** をクリック
+3. ファイル名に `.claude/settings.json` と入力 (スラッシュを入れるとサブディレクトリとして扱われる)
+4. 上の JSON をペースト
+5. 一番下の **Commit changes...** → **Commit directly to the main branch** を選んで commit
+
+→ これで `.claude/settings.json` が main に入った状態になる。あとは Claude Code Web / Desktop App で当該リポを開けば、起動時に marketplace が自動認識される。
+
+#### A-2. ローカル git CLI から追加 (CLI 操作に慣れている人向け)
 
 ```bash
 git add .claude/settings.json
-git commit -m "chore: enable claude-skills marketplace on web sessions"
+git commit -m "chore: enable claude-skills marketplace"
 git push
 ```
 
@@ -95,7 +107,7 @@ git push
 
 Web sandbox は毎セッション空っぽから始まる → `node_modules/` も毎回ない → ターミナルから `pnpm install` を毎回手動で叩く運用は煩わしい。SessionStart Hook を追加すると、セッション開始時に自動で `pnpm install` が走る。
 
-`.claude/settings.json` に追記:
+`.claude/settings.json` に追記 (※`command` を `bash .claude/hooks/...` 形式にすることで実行権限 = `chmod +x` 不要):
 
 ```json
 {
@@ -105,7 +117,7 @@ Web sandbox は毎セッション空っぽから始まる → `node_modules/` �
     "SessionStart": [
       {
         "type": "command",
-        "command": ".claude/hooks/session-start.sh",
+        "command": "bash .claude/hooks/session-start.sh",
         "mode": "sync",
         "timeout": 60000
       }
@@ -130,10 +142,11 @@ if [ -n "$CLAUDE_CODE_REMOTE" ] && [ -f "package.json" ]; then
 fi
 ```
 
-実行権限を付けてコミット:
+**追加方法 (CLI 不要)**: 上記 `.claude/settings.json` と同じ要領で GitHub Web UI から **Add file → Create new file** で `.claude/hooks/session-start.sh` を作成 → 内容をペースト → commit。`command` を `bash ...` 起動にしているので **`chmod +x` は不要**。
+
+**ローカル CLI 派の場合**:
 
 ```bash
-chmod +x .claude/hooks/session-start.sh
 git add .claude/
 git commit -m "chore: auto pnpm install on claude code web sessions"
 git push
@@ -144,6 +157,7 @@ git push
 - **`CLAUDE_CODE_REMOTE`** 環境変数は Web 版でのみセットされる。Desktop / CLI では未定義なので hook がスキップされる → **ローカルと Web 両方で同じ設定ファイルを使える**
 - `timeout: 60000` (60秒) でタイムアウト。重い依存があるプロジェクトは `120000` に上げる
 - `corepack enable` で pnpm が自動で有効化されるので、pnpm が無い sandbox でも動く
+- `command` を `bash <script>` 形式にすることで、GitHub Web UI で作った (= 実行ビットがない) スクリプトでもそのまま動く
 
 ### 方法 B: ローカル CLI で先に試す (お試し用・任意)
 
@@ -235,13 +249,9 @@ Claude Code Desktop App (Mac/Windows) / CLI (ターミナル) / IDE 拡張 (VS C
 - 9 個全部 enabled にする必要はない。プロジェクトで必要な Plugin だけ `true` にすればよい
 - 各キーの役割は Web セクションの方法 A と同じ (`extraKnownMarketplaces` のキー名が `enabledPlugins` の `@` 以降になる)
 
-リポジトリにコミットしておけば、チームメンバーが Desktop / Web / IDE どれで開いても同じ Plugin セットが即使える状態になる:
+リポジトリにコミットしておけば、チームメンバーが Desktop / Web / IDE どれで開いても同じ Plugin セットが即使える状態になる。
 
-```bash
-git add .claude/settings.json
-git commit -m "chore: enable claude-skills marketplace"
-git push
-```
+**追加方法は Web セクションの「方法 A」と同じ** ([A-1 GitHub Web UI](#a-1-github-web-ui-から追加-cli-不要desktop-ui-派に推奨) / [A-2 ローカル git CLI](#a-2-ローカル-git-cli-から追加-cli-操作に慣れている人向け))。
 
 > 💡 `fde-scaffold` の `/fde-init` で生成されたプロジェクトには、この `.claude/settings.json` が **既に同梱済み**。
 
