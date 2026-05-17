@@ -121,6 +121,8 @@ GitHub Actions が自動で：
 
 ## ライセンス / 機密区分
 
-このリポジトリは **dentsu グループ内部の標準パッケージ**。社外公開禁止。リポジトリの可視性は **Private** を維持する。
+本サブパッケージは **dentsu FDE プログラム発の標準パッケージ**として作られているが、内容は汎用の Next.js / v0 開発ノウハウなので、リポジトリは Public でも利用可能。クライアント案件の実コードや実データ・社内固有名は**絶対に含めない**方針 (`skills/mockdata-ja/` の規約に従う)。
+
+機密性が必要な project-specific な拡張や client-specific Skill は、各プロジェクトの Private repository 側で別管理する。
 
 クライアント案件の実コードや実データは**絶対に含めない**。サンプル例も架空データのみ使う（`skills/mockdata-ja/` の規約に従う）。

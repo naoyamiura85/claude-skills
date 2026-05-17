@@ -1,7 +1,7 @@
 # fde-office-hours
 
 [Naoya 3 原則](../../docs/naoya-three-principles.md) と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。
-gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
+問いかけ型の `office-hours` プロセスを FDE 文脈に翻訳したもの。
 
 ## できること
 
