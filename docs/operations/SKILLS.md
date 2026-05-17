@@ -7,7 +7,6 @@ Claude Code で **Skills** (再利用可能なプロンプトテンプレート)
 
 - Claude Code **CLI** (npm でインストールするターミナル版)
 - Claude Code **Desktop** (Mac / Windows のアプリ版)
-- Claude Code **VS Code Extension**
 - Claude Code **on the Web** (https://claude.ai/code, クラウド実行)
 
 > ℹ️ **このドキュメントについて**
@@ -33,17 +32,17 @@ Claude Code で **Skills** (再利用可能なプロンプトテンプレート)
 │  └─────────────────────────┘  └───────────────────────────┘ │
 │                                                              │
 │  共有方式:                                                   │
-│  ・~/.claude/skills/ (個人) ── CLI/Desktop/VSCode 共有       │
+│  ・~/.claude/skills/ (個人) ── CLI/Desktop 共有              │
 │  ・.claude/skills/  (リポジトリ) ── Web 含む全サーフェス     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-| 保存場所 | CLI | Desktop | VS Code | Web |
-|---|---|---|---|---|
-| `~/.claude/skills/` (個人 Skill) | ✅ | ✅ | ✅ | ❌ |
-| `.claude/skills/` (プロジェクト Skill, git管理) | ✅ | ✅ | ✅ | ✅ |
-| `~/.claude.json` (個人 MCP 設定) | ✅ | ✅ | ✅ | ❌ |
-| `.mcp.json` (プロジェクト MCP 設定, git管理) | ✅ | ✅ | ✅ | ✅ |
+| 保存場所 | CLI | Desktop | Web |
+|---|---|---|---|
+| `~/.claude/skills/` (個人 Skill) | ✅ | ✅ | ❌ |
+| `.claude/skills/` (プロジェクト Skill, git管理) | ✅ | ✅ | ✅ |
+| `~/.claude.json` (個人 MCP 設定) | ✅ | ✅ | ❌ |
+| `.mcp.json` (プロジェクト MCP 設定, git管理) | ✅ | ✅ | ✅ |
 
 **運用ルール**:
 - チーム共有したいもの → 必ずリポジトリ側 (`.claude/skills/` と `.mcp.json`)
@@ -112,14 +111,7 @@ claude --version
 2. インストール → 起動 → Anthropic アカウントでサインイン
 3. **CLI と同じ `~/.claude/` を読む**ので、後述の MCP 設定や Skill は CLI と共通
 
-### 2.3 VS Code Extension
-
-1. VS Code → Extensions → "Claude Code" を検索 → インストール
-2. コマンドパレット (`Cmd/Ctrl + Shift + P`) → `Claude Code: Sign In`
-3. ブラウザに飛んで認証 → VS Code に戻ると Claude パネルが使用可能
-4. **CLI と同じ `~/.claude/` を共有**
-
-### 2.4 Web (claude.ai/code)
+### 2.3 Web (claude.ai/code)
 
 1. https://claude.ai/code を開く → ブラウザでサインイン
 2. **"Connect GitHub"** で対象 repo を選択 (organization の場合は admin が許可済みであること)
@@ -132,7 +124,7 @@ claude --version
 
 ---
 
-## 3. 認証セットアップ (CLI / Desktop / VS Code 共通)
+## 3. 認証セットアップ (CLI / Desktop 共通)
 
 ローカル系サーフェスでは下記をシェル経由で済ませます。一度実行すれば 4 サーフェス中 3 つに効きます (Web を除く)。
 
@@ -157,7 +149,7 @@ gh auth refresh -s repo,read:org,workflow
 ```
 
 これで:
-- `gh pr checks`, `gh pr view` などが使える (Claude Code CLI/Desktop/VSCode の CI バッジが点灯)
+- `gh pr checks`, `gh pr view` などが使える (Claude Code CLI/Desktop の CI バッジが点灯)
 - git push の認証も同時に通る
 
 ### 3.2 GitHub: MCP server 追加 (Claude が API 経由で操作できるようにする)
@@ -407,7 +399,6 @@ description に書いた文脈と近い発言をしてみる:
 - MCP server 設定: https://code.claude.com/docs/en/mcp.md
 - Claude Code on the Web: https://code.claude.com/docs/en/claude-code-on-the-web.md
 - 各サーフェス: https://code.claude.com/docs/en/platforms.md
-- VS Code Extension: https://code.claude.com/docs/en/vs-code.md
 - 設定ファイルリファレンス: https://code.claude.com/docs/en/settings.md
 
 ---
