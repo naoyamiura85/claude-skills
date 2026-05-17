@@ -11,11 +11,11 @@ Claude Code は 4 つのフォームファクタで利用できる。本 marketp
 | 環境 | 設定の永続化 | 推奨インストール方式 |
 | --- | --- | --- |
 | **Claude Code Web** ([claude.ai/code](https://claude.ai/code)) | ❌ セッション毎に sandbox がリセット | プロジェクトに `.claude/settings.json` を埋め込む方式 (実質必須) |
-| **Claude Code Desktop App** (Mac / Windows) | ✅ `~/.claude/` にユーザー設定が永続 | `/plugin marketplace add` を一度実行で OK |
-| **Claude Code CLI** (ターミナル) | ✅ 同上 | 同上 |
-| **IDE 拡張** (VS Code, JetBrains) | ✅ 同上 | 同上 |
+| **Claude Code CLI** (ターミナル) | ✅ `~/.claude/` にユーザー設定が永続 | `/plugin marketplace add` を 1 度実行で OK (**最も確実**、slash command フルサポート) |
+| **Claude Code Desktop App** (Mac / Windows) | ✅ 同上 (CLI と共有) | セッション内 `/plugin` で**UI パネル**を開いて操作 / もしくは CLI で 1 度追加すれば共有される (ホーム画面の prompt 欄では slash command 不可、後述) |
+| **IDE 拡張** (VS Code, JetBrains) | ✅ 同上 (CLI と共有) | 同 Desktop (IDE 内チャットパネル経由) / もしくは CLI で 1 度追加 |
 
-つまり **「Web 版だけが異質、Desktop App / CLI / IDE は 1 パターン」**。Web 版を使うか、ローカルで Claude Code を動かすかで読むセクションが変わる:
+つまり **Web 版だけが「設定が毎回消える」モデル**、それ以外 (CLI / Desktop / IDE) は `~/.claude/` を共有する。ただし **slash command の完全サポートは CLI のみ** で、Desktop / IDE はセッション内 UI 経由 (もしくは CLI 経由のセットアップ) になる。
 
 - **Web 版を使う場合** → 次節 [「Claude Code Web (claude.ai/code) での使い方」](#claude-code-web-claudeaicode-での使い方)
 - **Desktop App / CLI / IDE を使う場合** → その後の [「Claude Code Desktop App / CLI での使い方」](#claude-code-desktop-app--cli-での使い方)
@@ -189,21 +189,40 @@ git push
 
 ## Claude Code Desktop App / CLI での使い方
 
-Claude Code Desktop App (Mac/Windows) と CLI (ターミナル) は **ユーザー設定が `~/.claude/` に永続化される** ため、Web 版と違って「1 回のセットアップで全プロジェクトで使える」モデル。VS Code / JetBrains の IDE 拡張も同じ仕組み。
+Claude Code Desktop App (Mac/Windows) / CLI (ターミナル) / IDE 拡張 (VS Code, JetBrains) は **ユーザー設定が `~/.claude/` に永続化** されるため、Web 版と違って「1 回のセットアップで全プロジェクトで使える」モデル。**3 つのサーフェスは `~/.claude/` を共有する**ので、どこか 1 つで marketplace を追加すれば残りでも認識される。
+
+ただし **plugin 関連 slash command の挙動が異なる**:
+
+| サーフェス | slash command の挙動 |
+| --- | --- |
+| CLI | `/plugin marketplace add <repo>` のような **テキスト形式の引数付きコマンド**がそのまま動く (最も柔軟) |
+| Desktop App | セッション開始**後**にチャット欄で `/plugin` と打つと **UI パネル**が開く (Discover / Installed / Marketplaces タブ)。ホーム画面 (セッション一覧) の prompt 欄では slash command は機能しない |
+| IDE 拡張 | チャットパネル内で同様の UI が開く挙動 (詳細は各 IDE 拡張のドキュメント参照) |
+
+> 💡 **Desktop App ユーザーへ**: ホーム画面で `/plugin` と打っても無反応なのは仕様。セッションを 1 つ開始してから `/plugin` を実行するか、同マシンに CLI を入れて 1 度だけ `claude` から marketplace を add するのが確実。後者なら次回以降の Desktop App セッションでも自動認識される。
 
 ### Step 1. marketplace を追加 (一度だけ)
 
-Claude Code を起動して以下を実行:
+**CLI から (最も確実、推奨)**
 
-```text
+```bash
+claude   # セッション開始
+
+# セッション内で:
 /plugin marketplace add naoyamiura85/claude-skills
 ```
 
-これでユーザー設定ファイルに marketplace の URL が記録され、**次回以降の全セッションで認識される**。
+**Desktop App / IDE 拡張から**
+
+1. 任意のリポジトリで新規セッションを開始 (ホーム画面ではなく、開始後のチャット欄が必要)
+2. チャット欄で `/plugin` と入力 → UI パネルが開く
+3. **Marketplaces** タブ → "Add marketplace" → `naoyamiura85/claude-skills` を入力
+
+どちらの方法でも `~/.claude/` に記録され、**次回以降の全セッション (CLI / Desktop / IDE 共通)** で認識される。
 
 ### Step 2. Plugin をインストール
 
-必要な Plugin を入れる:
+**CLI から**
 
 ```text
 /plugin install fde-scaffold@claude-skills
@@ -217,7 +236,13 @@ Claude Code を起動して以下を実行:
 /plugin install fde-vercel-toolbar-loop@claude-skills
 ```
 
-これもユーザー設定に記録されるので、別のプロジェクトディレクトリに移動しても同じ Plugin が使える。
+**Desktop App / IDE 拡張から**
+
+1. セッション内で `/plugin` → UI パネル
+2. **Discover** タブで claude-skills の Plugin 一覧を表示
+3. 各 Plugin の **Install** ボタンで個別に有効化
+
+これも `~/.claude/` に記録されるので、別のプロジェクトディレクトリに移動しても同じ Plugin が使える。
 
 ### Step 3. (任意) 新規プロト案件の立ち上げ
 
@@ -241,7 +266,7 @@ Claude Code を起動して以下を実行:
 }
 ```
 
-`fde-scaffold` が生成するプロジェクトには既にこれが含まれている。
+`fde-scaffold` が生成するプロジェクトには既にこれが含まれている。**Desktop App ユーザーにはこの方式が一番摩擦が少ない** (プロジェクトを開くだけで marketplace が認識される)。
 
 ---
 
