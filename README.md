@@ -2,7 +2,7 @@
 
 v0 で生成した Next.js プロジェクトを Vercel に乗せ、Vercel Toolbar コメントを起点に Claude が修正 PR を返す運用フローを、ゼロから構築〜日常運用までを 1 本でカバーするガイド。
 
-Claude Code の全サーフェス (Web / CLI / Desktop / VS Code) に対応しています。
+Claude Code の全サーフェス (Web / CLI / Desktop) に対応しています。
 
 > 検証: 2026 年 5 月時点の公式ドキュメント ([code.claude.com/docs](https://code.claude.com/docs/), [docs.claude.com](https://docs.claude.com)) で確認した内容に基づいています。
 
@@ -13,7 +13,7 @@ Claude Code の全サーフェス (Web / CLI / Desktop / VS Code) に対応し�
   - [§1 必要なアカウント](#1-必要なアカウント-初回のみ)
   - [§2 v0 → GitHub → Vercel](#2-v0--github--vercel-全サーフェス共通)
   - [§3 Claude Code 本体のインストールと初期接続](#3-サーフェス別-claude-code-本体のインストールと初期接続)
-  - [§4 認証・MCP セットアップ](#4-認証mcp-セットアップ-ローカル共通-clidesktopvs-code)
+  - [§4 認証・MCP セットアップ](#4-認証mcp-セットアップ-ローカル共通-clidesktop)
   - [§5 初回プロンプト](#5-初回プロンプト-全サーフェス共通--コピペ用)
   - [§6 動作確認](#6-動作確認)
 - **Part 2. 日常運用**
@@ -38,11 +38,10 @@ Claude Code の全サーフェス (Web / CLI / Desktop / VS Code) に対応し�
 | **Web** (https://claude.ai/code) | ・PR / Toolbar の自動修正フロー対応<br>・ローカル環境構築不要<br>・複数セッション並列可 | ・ローカルファイル操作はクラウド経由<br>・`~/.claude/` 同期不可 | Pro 以上 (Web セッションは Pro 最小、Max 推奨) |
 | **CLI** | ・shell の `gh` / `vercel` と同居<br>・スクリプト連携が強い<br>・MCP のローカル開発に便利 | ・auto-resume なし (人が起動)<br>・ターミナル UI のみ | Pro 以上 |
 | **Desktop** | ・GUI で見やすい<br>・PR モニタリング (Auto-fix トグル) | ・auto-resume はポーリング型 | Pro 以上 |
-| **VS Code Extension** | ・コードと同じ画面で対話<br>・Checkpoints (rewind) サポート | ・大きなリファクタは画面狭くなる | Pro 以上 |
 
 推奨パターン:
 - 個人開発 → **Web + CLI 併用** (Web で運用フロー、CLI で精密作業)
-- チーム開発 → **Web をベース**に、コードを深く触る人は **VS Code Extension** を併用
+- チーム開発 → **Web をベース**に、コードを深く触る人は **CLI / Desktop** を併用
 
 > 自動修正フロー (Toolbar コメント / CI 失敗 → 自動で Claude が修正 PR) は **Web 限定** です。ローカルサーフェスは人が指示を出す前提です。
 
@@ -121,7 +120,7 @@ claude                  # 初回は OAuth ブラウザ認証
 claude logout
 ```
 
-認証情報は `~/.claude/credentials.json` に保存。同一マシン上の Desktop / VS Code Extension はこの認証を共有します。
+認証情報は `~/.claude/credentials.json` に保存。同一マシン上の Desktop はこの認証を共有します。
 
 #### 3.3 Claude Code Desktop (Mac / Windows)
 
@@ -132,19 +131,7 @@ claude logout
 
 CLI を同マシンに導入済みなら、認証・Skill・MCP 設定はすべて共有されます。
 
-#### 3.4 Claude Code VS Code Extension
-
-1. VS Code → Extensions パネルで `anthropic.claude-code` を検索 (公式拡張)
-2. インストール → アクティビティバーに Claude アイコンが追加
-3. Sidebar から Sign In → ブラウザで OAuth 完了
-4. プロジェクトを VS Code で開いた状態でチャットパネルが repo を自動認識
-
-特徴:
-- **Checkpoints**: 会話の rewind / fork が可能
-- **インラインジャンプ**: コード参照を Cmd+Click で開ける
-- CLI / Desktop と認証・Skill・MCP を共有
-
-### §4. 認証・MCP セットアップ (ローカル共通: CLI/Desktop/VS Code)
+### §4. 認証・MCP セットアップ (ローカル共通: CLI/Desktop)
 
 ローカル系サーフェスは `gh` / Vercel CLI / MCP server をセットアップしておくと Claude の動作範囲が広がります。Web のみ使う場合は §4.4 だけ実施してください。
 
@@ -172,7 +159,7 @@ gh auth refresh -s repo,read:org,workflow
 
 これで:
 - `git push` が自動で通る
-- Claude Code CLI / Desktop / VS Code の CI ステータスバッジが点灯する
+- Claude Code CLI / Desktop の CI ステータスバッジが点灯する
 - `gh pr checks`, `gh pr view` などが Claude のシェル経由で使える
 
 #### 4.2 GitHub MCP server
@@ -309,7 +296,7 @@ Web には `claude mcp add` がありません。代わりに:
     commit & push する (コミットメッセージは日本語可)
 
 13. Web セッションで「Auto-fix」を ON にする予定なら PR 作成まで
-    進めて構いません。それ以外のサーフェス (CLI/Desktop/VS Code)
+    進めて構いません。それ以外のサーフェス (CLI/Desktop)
     は PR を作成する前に確認を取ってください。
 
 ## D. 動作確認チェックリストの提示
@@ -325,7 +312,7 @@ Web には `claude mcp add` がありません。代わりに:
 で確認してください。
 ````
 
-> CLI/Desktop/VS Code でこのプロンプトを使う場合は「Auto-fix を ON に〜」の文言を「人が PR を作る前に確認」と読み替えてください。
+> CLI/Desktop でこのプロンプトを使う場合は「Auto-fix を ON に〜」の文言を「人が PR を作る前に確認」と読み替えてください。
 
 ### §6. 動作確認
 
@@ -478,7 +465,7 @@ Claude 側が守るべきルール (`CLAUDE.md` にも記載):
 
 2026 年 5 月時点の大まかな目安:
 
-| プラン | Web セッション | CLI/Desktop/VS Code | Auto-fix | 備考 |
+| プラン | Web セッション | CLI/Desktop | Auto-fix | 備考 |
 | --- | --- | --- | --- | --- |
 | Pro | ⚠️ 利用制限あり | ✅ | ⚠️ | チーム共有なし |
 | Max | ✅ | ✅ | ✅ | Web 拡張、自動化向き |
@@ -500,7 +487,6 @@ Claude 側が守るべきルール (`CLAUDE.md` にも記載):
 - セットアップ: https://code.claude.com/docs/en/setup
 - Web (claude.ai/code): https://code.claude.com/docs/en/claude-code-on-the-web
 - Desktop: https://code.claude.com/docs/en/desktop
-- VS Code Extension: https://code.claude.com/docs/en/vs-code
 - MCP server 設定: https://code.claude.com/docs/en/mcp
 - Skills: https://code.claude.com/docs/en/skills
 - Vercel Toolbar: https://vercel.com/docs/workflow-collaboration/comments
