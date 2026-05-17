@@ -1,7 +1,7 @@
 # fde-office-hours
 
-[Naoya 3 原則](../../docs/naoya-three-principles.md) と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。
-gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
+[コミュニケーション 3 原則](../../docs/communication-three-principles.md) と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。
+問いかけ型の `office-hours` プロセスを FDE 文脈に翻訳したもの。
 
 ## できること
 
@@ -22,7 +22,7 @@ gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
 ## 前提
 
 - 特になし (Claude Code セッションが動いていれば使える)
-- [Naoya 3 原則](../../docs/naoya-three-principles.md) を一読しておくと、問いの意図が分かりやすい
+- [コミュニケーション 3 原則](../../docs/communication-three-principles.md) を一読しておくと、問いの意図が分かりやすい
 
 ## インストール
 
@@ -45,7 +45,7 @@ gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
 - 企画キックオフのオープニング (チーム全員で同じ問いを共有したい)
 - 1on1 / メンタリングの起点
 
-## Naoya 3 原則の遵守
+## コミュニケーション 3 原則の遵守
 
 問いを発する際の絶対ルール:
 
@@ -53,7 +53,7 @@ gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
 2. **「私が」で意見を背負う** — 一人称で言い切る、ただし誘導しない
 3. **形式句を本音 × 具体性に置き換える** — 「ご検討」「ご確認」を使わない
 
-詳細は [`docs/naoya-three-principles.md`](../../docs/naoya-three-principles.md) を参照。
+詳細は [`docs/communication-three-principles.md`](../../docs/communication-three-principles.md) を参照。
 
 ## 完了基準
 
@@ -77,4 +77,4 @@ gstack の `/office-hours` を Kawasemi / FDE 文脈に翻訳した。
 
 ## ライセンス
 
-社内 / 電通 FDE プロジェクト内部利用。
+社内 / FDE プロジェクト内部利用。

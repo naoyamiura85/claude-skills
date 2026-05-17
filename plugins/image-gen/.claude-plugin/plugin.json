@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Google Gemini 3 Pro Image Preview (Nano Banana Pro) を使った高リアリティ画像生成プラグイン。ペルソナ画像・ヒーロー画像・商品画像・提案資料用ビジュアルを、Web上の実在画像と見分けがつかないレベルで生成する。",
   "author": {
-    "name": "Naoya Miura"
+    "name": "FDE Team"
   },
   "keywords": [
     "image-generation",

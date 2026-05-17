@@ -27,7 +27,7 @@ jobs:
           files: |
             v0-standards/dist/*.zip
           body: |
-            ## dentsu FDE Standards ${{ github.ref_name }}
+            ## FDE Standards ${{ github.ref_name }}
 
             ### v0 へのインポート手順
 
@@ -44,7 +44,7 @@ jobs:
 
             ### 新規メンバー向け
 
-            `bundle.zip` をダウンロードして、展開後の `dentsu-fde-standards/` 配下を使う。
+            `bundle.zip` をダウンロードして、展開後の `fde-standards/` 配下を使う。
 
             ### Changelog
 

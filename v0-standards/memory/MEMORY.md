@@ -1,4 +1,4 @@
-# dentsu FDE Team Memory
+# FDE Team Memory
 
 This file is read at every chat start. Topic files in `conventions/` are loaded on demand. Skills are invoked by description match.
 

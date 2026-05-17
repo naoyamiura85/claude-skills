@@ -34,11 +34,11 @@ echo
 echo "==> Building bundle.zip (everything in one file)"
 # 新規メンバーが一発で取り込めるパッケージ
 TMP_BUNDLE="$(mktemp -d)"
-mkdir -p "$TMP_BUNDLE/dentsu-fde-standards"
-cp -r memory conventions skills settings "$TMP_BUNDLE/dentsu-fde-standards/"
-cp README.md .editorconfig "$TMP_BUNDLE/dentsu-fde-standards/" 2>/dev/null || true
+mkdir -p "$TMP_BUNDLE/fde-standards"
+cp -r memory conventions skills settings "$TMP_BUNDLE/fde-standards/"
+cp README.md .editorconfig "$TMP_BUNDLE/fde-standards/" 2>/dev/null || true
 
-(cd "$TMP_BUNDLE" && zip -r "$DIST/bundle.zip" "dentsu-fde-standards/" \
+(cd "$TMP_BUNDLE" && zip -r "$DIST/bundle.zip" "fde-standards/" \
   -x "*.DS_Store" "__MACOSX/*" \
   > /dev/null)
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "FDE 標準の Next.js 16 + Tailwind v4 + shadcn/ui エンタープライズプロト雛形を /fde-init で生成する Plugin。CLAUDE.md・hooks・settings を含む FDE 共通規約を自動配置する。",
   "author": {
-    "name": "Naoya Miura"
+    "name": "FDE Team"
   },
   "keywords": [
     "scaffold",

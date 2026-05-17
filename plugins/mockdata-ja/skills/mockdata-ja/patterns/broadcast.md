@@ -69,7 +69,7 @@ Fuji TV / 民放系 / NHK 文脈で頻出するモックデータの設計指針
 
 ## CX Compass 文脈 (視聴者プロファイル)
 
-電通系の People Model / CX Compass で使うペルソナ属性:
+FDE系の People Model / CX Compass で使うペルソナ属性:
 
 ### 居住エリア
 - 関東 47% / 関西 19% / 中部 12% / 九州 9% / その他 13%

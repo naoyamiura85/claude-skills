@@ -1,6 +1,6 @@
 # FDE 標準ワークフロー
 
-電通 FDE プロジェクトの 1 案件で、本 marketplace の Plugin 群がどう連携するかをまとめる。
+FDE プロジェクトの 1 案件で、本 marketplace の Plugin 群がどう連携するかをまとめる。
 
 ## 全体像
 

@@ -12,7 +12,7 @@ v0 設定画面の **Custom Instructions** にそのまま貼れるテンプレ�
 
 ```text
 About me:
-- dentsu FDE (Frontend Dev for Enterprise) program のメンバー
+- FDE (Frontend Dev for Enterprise) program のメンバー
 - 経営・エンジニアリング・デザイン判断のいずれかを兼ねる
 - 複数クライアント案件を並行（戦略提案・実装・AI組込）
 - 中級者以上の技術理解 — 初歩説明は省略OK

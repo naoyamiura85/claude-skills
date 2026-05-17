@@ -19,7 +19,7 @@
 | `cto-perspective` | 技術・実装 | 実装現実性 / データ所在 / 運用負荷 / セキュリティ / 既存統合 / スケーラビリティ | 「これ、誰が運用するのか?」 |
 | `creative-director` | クリエイティブ・編集 | ストーリー骨格 / コンセプトの言葉 / ビジュアル / トーン / テンション / 記憶に残る一発 | 「30 秒で誰かに説明できるか?」 |
 
-`creative-director` の言葉遣いは [Naoya 3 原則](../../docs/naoya-three-principles.md) を厳守する。
+`creative-director` の言葉遣いは [コミュニケーション 3 原則](../../docs/communication-three-principles.md) を厳守する。
 
 ## 前提
 
@@ -91,4 +91,4 @@
 
 ## ライセンス
 
-社内 / 電通 FDE プロジェクト内部利用。
+社内 / FDE プロジェクト内部利用。
