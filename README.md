@@ -40,13 +40,13 @@ Claude Code は 4 つのフォームファクタで利用できる。本 marketp
 
 ### Web 版の設定永続化モデル (重要)
 
-Desktop App / CLI では `/plugin marketplace add naoyamiura85/claude-skills` を **一度だけ** 叩けばユーザー設定ファイル (`~/.claude/config.json` 等) に保存され、次回以降のセッションでも有効。Web 版にはこの「ユーザー設定の永続化」がない:
+Claude Code CLI では `/plugin marketplace add naoyamiura85/claude-skills` を **一度だけ** 叩けばユーザー設定ファイル (`~/.claude/config.json` 等) に保存され、次回以降のセッションでも有効。Web 版にはこの「ユーザー設定の永続化」がない:
 
 - 各 Web セッションは **新しい sandbox 環境** で開始
 - `~/.claude/` も毎セッションでリセット
-- → 「セッション内で `/plugin marketplace add` を叩く」のは可能だが、**次のセッションでまた同じことをやる羽目になる**
+- → さらに **Web 版ではそもそも `/plugin` slash command 自体が動かない** (実行すると `/plugin isn't a recognized command here. Some commands only work in the Claude Code terminal.` で弾かれる) ので、「セッション内で `/plugin marketplace add` を叩く」というワークアラウンドも使えない
 
-したがって Web 版で本 marketplace を継続利用する場合、**「リポジトリ内の `.claude/settings.json` に設定を埋め込む」のが唯一の現実解**。Web セッション開始時にこのファイルがあれば、Claude Code がそれを読んで marketplace を自動登録する。
+したがって Web 版で本 marketplace を利用する**唯一の現実解**は、**「リポジトリ内の `.claude/settings.json` に設定を埋め込む」方式**。Web セッション開始時にこのファイルがあれば、Claude Code がそれを読んで marketplace を自動登録する。
 
 ### 方法 A: プロジェクトに埋め込む (推奨・継続利用向け)
 
@@ -145,25 +145,26 @@ git push
 - `timeout: 60000` (60秒) でタイムアウト。重い依存があるプロジェクトは `120000` に上げる
 - `corepack enable` で pnpm が自動で有効化されるので、pnpm が無い sandbox でも動く
 
-### 方法 B: セッション内で都度入れる (お試し用)
+### 方法 B: ローカル CLI で先に試す (お試し用・任意)
 
-既存プロジェクトで Plugin を試したいだけ、設定ファイルを汚したくない場合は、Web セッションのチャットで:
+「リポジトリに `.claude/settings.json` をコミットする前に動作を確認したい」場合は、同じリポジトリをローカルに clone して CLI で確認するのが現実的:
 
-```text
+```bash
+git clone https://github.com/<owner>/<your-project>
+cd <your-project>
+claude
+# セッション内で:
 /plugin marketplace add naoyamiura85/claude-skills
 /plugin install fde-scaffold@claude-skills
 ```
 
-ただし Web セッション終了時に状態が消えるので、次回セッションで同じコマンドを再入力する必要がある。継続的に使うなら方法 A 推奨。
+これは **CLI 限定**で、Web セッション内では `/plugin isn't available in this environment` で弾かれる (Web で使えるのは方法 A の `.claude/settings.json` 埋め込みのみ)。
 
 ### セッション内で動作確認
 
-設定が効いているかは Web セッション内で以下を叩いて確認:
+設定が効いているかは、Web セッションでチャット欄に `/` を打って Plugin 由来の slash command 候補 (例: `/fde-init`, `/fde-design-review` 等) が表示されるかで確認する。
 
-```text
-/plugin marketplace list    # claude-skills が表示されるか
-/plugin list                # 有効化された Plugin が表示されるか
-```
+> ⚠️ `/plugin marketplace list` / `/plugin list` 自体は Web では動かない (CLI 限定)。Web では Plugin 由来の slash command が候補に出るかどうかが実質的な動作確認方法になる。
 
 ### Web 版で外部 API を使う Plugin の環境変数
 
@@ -179,13 +180,14 @@ git push
 
 | 症状 | 対処 |
 | --- | --- |
-| `/plugin marketplace add` でリポジトリが見つからない | Private リポジトリの場合、Web 側の GitHub 連携で該当リポジトリへのアクセス権限を有効化 |
+| `.claude/settings.json` を置いたのに marketplace が読まれない | リポジトリが Private な場合、Web 側の GitHub 連携 (Settings → Integrations → GitHub App) で該当リポジトリへのアクセス権限を有効化。Public ならこの問題は起きない |
 | `enabledPlugins` を書いたのに反映されない | `extraKnownMarketplaces` のキーと `enabledPlugins` の `@` 以降が一致しているか確認 (両方とも `claude-skills`) |
+| `/plugin marketplace add` を Web で叩いたら `isn't available in this environment` | 仕様。Web では slash command 系は使えないので、`.claude/settings.json` 埋め込み (方法 A) に切り替える |
 | `image-gen` が動かない | `GEMINI_API_KEY` が Web 版の Environment variables に登録されているか |
 | `pnpm install` が timeout | `session-start.sh` の `timeout` を `120000` (120秒) 等に増やす |
 | セッション毎にコマンド入力が必要 | 方法 A (`.claude/settings.json` 埋め込み) に切り替える |
 | `enabledPlugins` を書いたが特定の Plugin だけ無効化したい | エントリを `false` にする (またはキー削除)。reload で反映 |
-| プロト雛形をゼロから立ち上げたい | 既存リポジトリで `/fde-init` を実行 (`fde-scaffold`)。生成物は `.claude/settings.json` 同梱で次回 Web セッションも即動く |
+| プロト雛形をゼロから立ち上げたい | ローカル CLI で `/fde-init` を実行 (`fde-scaffold`)。生成物は `.claude/settings.json` 同梱で次回 Web セッションも即動く |
 
 ---
 
