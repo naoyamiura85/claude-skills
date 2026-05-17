@@ -1,10 +1,10 @@
-# dentsu FDE Standards (v0 配布レイヤー)
+# FDE Standards (v0 配布レイヤー)
 
 > このディレクトリは **`naoyamiura85/claude-skills` リポジトリの v0 配布サブパッケージ**として配置されている。
 > ルートの Claude Code Plugin Marketplace と並走する形で、同一リポジトリ内で v0 向け Custom Skills / Team Memory を管理する。
 > CI ワークフローはルート `.github/workflows/` に統合済み (verify.yml が `v0-standards/` 配下を検査する)。
 
-dentsu FDE (Frontend Dev for Enterprise) プログラムの**標準パッケージ**を一元管理するサブパッケージ。
+FDE (Frontend Dev for Enterprise) プログラムの**標準パッケージ**を一元管理するサブパッケージ。
 
 含むもの：
 - v0 用 **MEMORY.md** + **conventions/** (チーム共通の技術規約)
@@ -121,8 +121,6 @@ GitHub Actions が自動で：
 
 ## ライセンス / 機密区分
 
-本サブパッケージは **dentsu FDE プログラム発の標準パッケージ**として作られているが、内容は汎用の Next.js / v0 開発ノウハウなので、リポジトリは Public でも利用可能。クライアント案件の実コードや実データ・社内固有名は**絶対に含めない**方針 (`skills/mockdata-ja/` の規約に従う)。
+本サブパッケージは **FDE プログラム発の標準パッケージ**として作られているが、内容は汎用の Next.js / v0 開発ノウハウなので、リポジトリは Public でも利用可能。クライアント案件の実コードや実データ・社内固有名は**絶対に含めない**方針 (`skills/mockdata-ja/` の規約に従う)。サンプル例も架空データのみ使う。
 
 機密性が必要な project-specific な拡張や client-specific Skill は、各プロジェクトの Private repository 側で別管理する。
-
-クライアント案件の実コードや実データは**絶対に含めない**。サンプル例も架空データのみ使う（`skills/mockdata-ja/` の規約に従う）。

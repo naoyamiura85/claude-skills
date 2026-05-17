@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "クライアントピッチ前のレビューを CMO / CTO / クリエイティブディレクター (鷲尾的視点) の 3 役で並走する Plugin。各役の指摘を「致命的 / 重要 / 望ましい」で分類し、ピッチ前の必須対応リストを出力する。",
   "author": {
-    "name": "Naoya Miura"
+    "name": "FDE Team"
   },
   "keywords": [
     "review",

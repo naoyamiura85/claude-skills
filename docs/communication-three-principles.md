@@ -1,6 +1,6 @@
-# Naoya 3 原則
+# コミュニケーション 3 原則
 
-電通 FDE プロジェクトにおけるコミュニケーションの基本原則。
+FDE プロジェクトにおけるコミュニケーションの基本原則。
 `fde-office-hours` の問いの設計、`fde-pitch-review` の `creative-director` agent の言葉遣い、
 `fde-scaffold` が生成するプロジェクトの `CLAUDE.md` で参照される。
 

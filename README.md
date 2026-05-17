@@ -1,6 +1,6 @@
 # Claude Skills Marketplace (FDE)
 
-電通 FDE 人材プロジェクト向けの Claude Code Plugin Marketplace。
+FDE (Frontend Dev for Enterprise) プログラム向けの Claude Code Plugin Marketplace。
 クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、
 FDE が日常で踏むワークフローを 9 つの Plugin として配布する。
 
@@ -317,7 +317,7 @@ CLI を持っている人は、空ディレクトリで `/fde-init` を実行す
 | --- | --- |
 | [`docs/fde-workflow.md`](./docs/fde-workflow.md) | 1 案件のフェーズ別ワークフロー (企画 → 立ち上げ → 構築 → レビュー → デプロイ → フィードバック反映) |
 | [`docs/fde-stack.md`](./docs/fde-stack.md) | FDE 標準スタック (Next.js 16 + Tailwind v4 + shadcn + pnpm + Vercel) とディレクトリ規約 |
-| [`docs/naoya-three-principles.md`](./docs/naoya-three-principles.md) | コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` CD agent / `fde-scaffold` CLAUDE.md が参照) |
+| [`docs/communication-three-principles.md`](./docs/communication-three-principles.md) | コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` CD agent / `fde-scaffold` CLAUDE.md が参照) |
 
 ### 実運用ガイド (`docs/operations/`)
 
@@ -380,7 +380,7 @@ claude-skills/
 ├── docs/                                # 共通ドキュメント
 │   ├── fde-workflow.md
 │   ├── fde-stack.md
-│   ├── naoya-three-principles.md
+│   ├── communication-three-principles.md
 │   └── operations/                      # 採用先プロジェクト向け実運用ガイド
 │       ├── SETUP.md                     # v0 → Vercel → Claude Code の総合セットアップ
 │       ├── HANDOVER.md                  # 別案件への横展開手順
@@ -429,7 +429,7 @@ claude-skills/
 
 ## ライセンス・利用範囲
 
-- 本 marketplace の Plugin は **電通 FDE 人材プロジェクト発の標準パッケージ** だが、内容は汎用の Next.js / v0 開発ノウハウなので、社外利用も妨げない。Public リポジトリとしての利用を想定
+- 本 marketplace の Plugin は **FDE (Frontend Dev for Enterprise) プログラム発の標準パッケージ** だが、内容は汎用の Next.js / v0 開発ノウハウなので、社外利用も妨げない。Public リポジトリとしての利用を想定
 - クライアント案件の実コード・実データ・社内固有名は本リポジトリには含めない (生成プロジェクト側で別管理)
 - `image-gen` で生成される画像は、社内資料・PoC・提案資料用途を主眼。
   本番サービス利用時は商標・著作権・肖像権の確認と、実写素材の利用を推奨

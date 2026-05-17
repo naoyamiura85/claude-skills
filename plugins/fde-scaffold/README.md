@@ -7,7 +7,7 @@ Next.js 16 + Tailwind v4 + shadcn/ui の FDE 標準スタックに、Claude Code
 
 - Next.js 16 + React 19 + TypeScript strict + pnpm の骨格を一発生成
 - Tailwind v4 (`@tailwindcss/postcss`) + shadcn/ui (`new-york` / `neutral`) を初期化済みで配置
-- `CLAUDE.md` に FDE 規約 + [Naoya 3 原則](../../docs/naoya-three-principles.md) を埋め込み
+- `CLAUDE.md` に FDE 規約 + [コミュニケーション 3 原則](../../docs/communication-three-principles.md) を埋め込み
 - `.claude/settings.json` の `extraKnownMarketplaces` で `claude-skills` を自動認識させ、関連 Plugin をすぐ `install` できる状態にする
 - `.claude/hooks/session-start.sh` で Web 版セッション開始時に `pnpm install` を自動実行
 - 日本語ロケール (`Zen Kaku Gothic New` + `Inter`) と `lang="ja"` でレイアウトを初期化
@@ -133,4 +133,4 @@ Next.js 16 + Tailwind v4 + shadcn/ui の FDE 標準スタックに、Claude Code
 
 ## ライセンス
 
-社内 / 電通 FDE プロジェクト内部利用。
+社内 / FDE プロジェクト内部利用。
