@@ -276,6 +276,16 @@ Claude Code を起動して以下を実行:
 | [`docs/fde-stack.md`](./docs/fde-stack.md) | FDE 標準スタック (Next.js 16 + Tailwind v4 + shadcn + pnpm + Vercel) とディレクトリ規約 |
 | [`docs/naoya-three-principles.md`](./docs/naoya-three-principles.md) | コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` CD agent / `fde-scaffold` CLAUDE.md が参照) |
 
+### 実運用ガイド (`docs/operations/`)
+
+採用先プロジェクトで実際に v0 + Vercel + Claude Code の運用フローを回す際の手順テンプレート。本リポジトリ自体の設定ではなく、**マーケットプレイスを採用する各プロジェクト** が参照する想定。
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [`docs/operations/SETUP.md`](./docs/operations/SETUP.md) | v0 → GitHub → Vercel → Claude Code の初回セットアップ + 日常運用 + トラブルシュートを 1 本で網羅 (Web / CLI / Desktop / VS Code 全サーフェス対応) |
+| [`docs/operations/HANDOVER.md`](./docs/operations/HANDOVER.md) | 既に動いている運用を別案件に横展開する手順。新規 (Path A) / 既存後付け (Path B) の 2 ルートと、CLAUDE.md / `.mcp.json` テンプレ、10 項目の動作確認チェックリスト |
+| [`docs/operations/SKILLS.md`](./docs/operations/SKILLS.md) | Claude Code Skills + MCP server の汎用セットアップ。プロジェクト固有 Skill を `.claude/skills/` に追加する場合のリファレンス (本マーケットプレイス Plugin との対応表あり) |
+
 ## v0 配布レイヤー (`v0-standards/`)
 
 Claude Code Plugin と並走する **v0 Custom Skills + Team Memory** の配布パッケージを [`v0-standards/`](./v0-standards) に同居させている。
@@ -327,7 +337,11 @@ claude-skills/
 ├── docs/                                # 共通ドキュメント
 │   ├── fde-workflow.md
 │   ├── fde-stack.md
-│   └── naoya-three-principles.md
+│   ├── naoya-three-principles.md
+│   └── operations/                      # 採用先プロジェクト向け実運用ガイド
+│       ├── SETUP.md                     # v0 → Vercel → Claude Code の総合セットアップ
+│       ├── HANDOVER.md                  # 別案件への横展開手順
+│       └── SKILLS.md                    # Skills + MCP 汎用セットアップ
 ├── plugins/
 │   ├── image-gen/                       # nano-banana-pro SKILL
 │   ├── fde-scaffold/                    # /fde-init + 18 templates
