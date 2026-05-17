@@ -120,4 +120,4 @@ https://aflac-dashboard-xyz.vercel.app
 
 ## ライセンス
 
-社内 / 電通 FDE プロジェクト内部利用。
+社内 / FDE プロジェクト内部利用。

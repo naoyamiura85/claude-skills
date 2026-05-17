@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify
+        run: bash v0-standards/scripts/verify.sh
+
+      - name: Build zips
+        run: bash v0-standards/scripts/build-zips.sh
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: |
+            v0-standards/dist/*.zip
+          body: |
+            ## FDE Standards ${{ github.ref_name }}
+
+            ### v0 へのインポート手順
+
+            **Memories (Team タブ)**:
+            - `memory/MEMORY.md` を Memories に貼る
+            - `conventions/` 配下の各 .md を同名サブフォルダで配置
+
+            **Custom Skills (Team タブ)**:
+            - `dist/*.zip` を個別に Import ZIP
+
+            **設定**:
+            - `settings/custom-instructions.md` を v0 Custom Instructions (個人) に貼る
+            - `settings/agent-permissions.json` を v0 Agent Permissions (Team) に貼る
+
+            ### 新規メンバー向け
+
+            `bundle.zip` をダウンロードして、展開後の `fde-standards/` 配下を使う。
+
+            ### Changelog
+
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)
+          draft: false
+          prerelease: false

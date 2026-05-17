@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "日本のビジネス文脈 (人名・企業名・住所・売上分布・KPI) に最適化したエンタープライズプロト用モックデータ生成プラグイン。@faker-js/faker の ja ロケール + 業界別パターンファイルで、Lorem ipsum ではなくリアルな数値・名称・分布を生成する。",
   "author": {
-    "name": "Naoya Miura"
+    "name": "FDE Team"
   },
   "keywords": [
     "mock",

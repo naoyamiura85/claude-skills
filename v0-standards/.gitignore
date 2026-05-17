@@ -1,0 +1,27 @@
+# ビルド出力
+dist/
+*.zip
+
+# OS 固有
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 一時ファイル
+*.tmp
+*.bak
+*~
+
+# 環境変数 (もし将来追加するなら)
+.env
+.env.local
+.env.*.local
+
+# ログ
+*.log

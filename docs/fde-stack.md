@@ -46,7 +46,7 @@
 │   ├── settings.json       # extraKnownMarketplaces + SessionStart hook
 │   └── hooks/
 │       └── session-start.sh
-├── CLAUDE.md               # FDE 規約 + Naoya 3 原則
+├── CLAUDE.md               # FDE 規約 + コミュニケーション 3 原則
 ├── README.md
 ├── package.json
 ├── tsconfig.json

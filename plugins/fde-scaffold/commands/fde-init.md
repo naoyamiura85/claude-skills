@@ -5,7 +5,7 @@ description: FDE 標準スタック (Next.js 16 + Tailwind v4 + shadcn/ui + pnpm
 
 # /fde-init
 
-電通 FDE 人材向けの新規プロト立ち上げを 1 コマンドで完結させる。
+FDE 人材向けの新規プロト立ち上げを 1 コマンドで完結させる。
 `fde-scaffold` スキルを起動し、`plugins/fde-scaffold/templates/` 配下のテンプレを
 現在のディレクトリに展開する。
 

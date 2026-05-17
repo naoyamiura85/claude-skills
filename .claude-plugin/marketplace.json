@@ -1,11 +1,11 @@
 {
   "name": "claude-skills",
   "owner": {
-    "name": "Naoya Miura",
+    "name": "FDE Team",
     "url": "https://github.com/naoyamiura85/claude-skills"
   },
   "metadata": {
-    "description": "電通 FDE 人材プロジェクト向け Claude Code Plugin Marketplace。クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、FDE が日常で踏むワークフローを Plugin として配布する。",
+    "description": "FDE (Frontend Dev for Enterprise) プログラム向け Claude Code Plugin Marketplace。クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、FDE が日常で踏むワークフローを Plugin として配布する。",
     "version": "0.1.0"
   },
   "plugins": [
@@ -45,9 +45,9 @@
       "name": "fde-office-hours",
       "source": "./plugins/fde-office-hours",
       "version": "0.1.0",
-      "description": "Naoya 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。/fde-office-hours で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援する。",
+      "description": "コミュニケーション 3 原則と構造的問題設定で「実際は何を作っているのか」を炙り出す Plugin。/fde-office-hours で 6 つの問いを順に発し、ピッチ・企画・キックオフ前の整理を支援する。",
       "category": "thinking",
-      "tags": ["office-hours", "thinking", "socratic", "naoya", "fde", "problem-framing"]
+      "tags": ["office-hours", "thinking", "socratic", "fde", "problem-framing"]
     },
     {
       "name": "fde-pitch-review",
