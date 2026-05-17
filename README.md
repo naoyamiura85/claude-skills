@@ -1,437 +1,506 @@
-# Claude Skills Marketplace (FDE)
+# v0 + Claude Code 運用ガイド
 
-FDE (Frontend Dev for Enterprise) プログラム向けの Claude Code Plugin Marketplace。
-クライアントピッチ用プロト立ち上げから、画像生成・モックデータ・UI 構築・レビュー・デプロイまで、
-FDE が日常で踏むワークフローを 9 つの Plugin として配布する。
+v0 で生成した Next.js プロジェクトを Vercel に乗せ、Vercel Toolbar コメントを起点に Claude が修正 PR を返す運用フローを、ゼロから構築〜日常運用までを 1 本でカバーするガイド。
 
-## 対応環境とインストールアプローチ
+Claude Code の全サーフェス (Web / CLI / Desktop / VS Code) に対応しています。
 
-Claude Code は 4 つのフォームファクタで利用できる。本 marketplace は全てに対応するが、**設定の永続化モデルが Web と他で異なる** ので、最初に環境別の推奨フローを押さえる。
+> 検証: 2026 年 5 月時点の公式ドキュメント ([code.claude.com/docs](https://code.claude.com/docs/), [docs.claude.com](https://docs.claude.com)) で確認した内容に基づいています。
 
-| 環境 | 設定の永続化 | `/plugin` slash command | 推奨インストール方式 |
+## 目次
+
+- **Part 1. セットアップ (初回のみ)**
+  - [§0 サーフェスの選び方](#0-サーフェスの選び方)
+  - [§1 必要なアカウント](#1-必要なアカウント-初回のみ)
+  - [§2 v0 → GitHub → Vercel](#2-v0--github--vercel-全サーフェス共通)
+  - [§3 Claude Code 本体のインストールと初期接続](#3-サーフェス別-claude-code-本体のインストールと初期接続)
+  - [§4 認証・MCP セットアップ](#4-認証mcp-セットアップ-ローカル共通-clidesktopvs-code)
+  - [§5 初回プロンプト](#5-初回プロンプト-全サーフェス共通--コピペ用)
+  - [§6 動作確認](#6-動作確認)
+- **Part 2. 日常運用**
+  - [§7 自動修正フローの仕組み](#7-自動修正フローの仕組み-web-限定)
+  - [§8 Toolbar コメントの書き方](#8-toolbar-コメントの書き方)
+  - [§9 ブランチ運用](#9-ブランチ運用)
+  - [§10 Claude セッションの作法](#10-claude-セッションの作法)
+  - [§11 人間が気をつけること](#11-人間が気をつけること)
+- **Part 3. トラブルシューティング・補足**
+  - [§12 つまずきポイント早見表](#12-つまずきポイント早見表)
+  - [§13 ライセンス・プラン](#13-ライセンスプラン補足)
+  - [§14 関連ドキュメント / 公式リンク](#14-関連ドキュメント--公式リンク)
+
+---
+
+## Part 1. セットアップ (初回のみ)
+
+### §0. サーフェスの選び方
+
+| サーフェス | 強み | 弱み | プラン要件 |
 | --- | --- | --- | --- |
-| **Claude Code Web** ([claude.ai/code](https://claude.ai/code)) | ❌ セッション毎に sandbox がリセット | ❌ 利用不可 | プロジェクトに `.claude/settings.json` を埋め込む方式 (必須) |
-| **Claude Code Desktop App** (Mac / Windows) | ✅ `~/.claude/` にユーザー設定が永続 | ❌ 利用不可 (`isn't available in this environment` で弾かれる) | プロジェクト埋め込み (Web と同じ) / または同マシンに CLI を入れて併用 |
-| **IDE 拡張** (VS Code, JetBrains) | ✅ 同上 (CLI と共有) | ❌ 利用不可 | 同上 |
-| **Claude Code CLI** (ターミナル) | ✅ 同上 | ✅ 完全サポート | `/plugin marketplace add` を 1 度実行で OK / もしくはプロジェクト埋め込みでも可 |
+| **Web** (https://claude.ai/code) | ・PR / Toolbar の自動修正フロー対応<br>・ローカル環境構築不要<br>・複数セッション並列可 | ・ローカルファイル操作はクラウド経由<br>・`~/.claude/` 同期不可 | Pro 以上 (Web セッションは Pro 最小、Max 推奨) |
+| **CLI** | ・shell の `gh` / `vercel` と同居<br>・スクリプト連携が強い<br>・MCP のローカル開発に便利 | ・auto-resume なし (人が起動)<br>・ターミナル UI のみ | Pro 以上 |
+| **Desktop** | ・GUI で見やすい<br>・PR モニタリング (Auto-fix トグル) | ・auto-resume はポーリング型 | Pro 以上 |
+| **VS Code Extension** | ・コードと同じ画面で対話<br>・Checkpoints (rewind) サポート | ・大きなリファクタは画面狭くなる | Pro 以上 |
 
-つまり **`/plugin` 系の slash command が動くのは CLI のみ**。Web / Desktop / IDE では `/plugin isn't available in this environment` で弾かれる。
+推奨パターン:
+- 個人開発 → **Web + CLI 併用** (Web で運用フロー、CLI で精密作業)
+- チーム開発 → **Web をベース**に、コードを深く触る人は **VS Code Extension** を併用
 
-従って、**プロジェクトの `.claude/settings.json` に marketplace + plugin を宣言する方式 (プロジェクト埋め込み)** が全サーフェス共通で動く唯一の現実解。CLI ユーザーは、これに加えて slash command も併用できる。
+> 自動修正フロー (Toolbar コメント / CI 失敗 → 自動で Claude が修正 PR) は **Web 限定** です。ローカルサーフェスは人が指示を出す前提です。
 
-- **Web 版 を使う場合** → 次節 [「Claude Code Web (claude.ai/code) での使い方」](#claude-code-web-claudeaicode-での使い方)
-- **Desktop App / IDE 拡張 / CLI を使う場合** → その後の [「Claude Code Desktop App / CLI での使い方」](#claude-code-desktop-app--cli-での使い方)
-- **新規プロト案件を 5 分で立ち上げたい** → [`fde-scaffold`](./plugins/fde-scaffold) の `/fde-init` を使う
+### §1. 必要なアカウント (初回のみ)
 
----
+| サービス | URL | プラン |
+| --- | --- | --- |
+| Anthropic (Claude) | https://claude.ai | Pro 以上 (Web 使用なら Max 推奨) |
+| GitHub | https://github.com/signup | Free で可 |
+| Vercel | https://vercel.com/signup | Hobby で十分動く、Pro なら Toolbar 高度機能 |
+| v0 | https://v0.app | Vercel と同アカウントで自動連携 |
 
-## Claude Code Web (claude.ai/code) での使い方
+組織で動かす場合、管理者に以下を依頼:
+- GitHub Organization Member 招待 (repo 作成権限)
+- Vercel Team Member 招待 (Project 作成権限)
+- Anthropic Team / Enterprise (Web 共有を組織で運用するなら)
 
-[claude.ai/code](https://claude.ai/code) は **GitHub リポジトリをセッション単位で開く** Web 版 Claude Code。ブラウザだけで開発が完結する一方、**セッション終了時にユーザー設定 (`~/.claude/`) も sandbox 環境も丸ごと消える** ので、ローカル環境とは違うセットアップが必要になる。
+### §2. v0 → GitHub → Vercel (全サーフェス共通)
 
-### Step 0. Web セッションを開く
+#### 2.1 v0 でコード生成 → GitHub Push
 
-1. [claude.ai/code](https://claude.ai/code) にアクセスしてサインイン
-2. 初回は GitHub 連携を許可 (Private リポジトリにアクセスしたい場合は、対象リポジトリにアクセス権限を付与)
-3. 開きたいリポジトリを選択 → 新規セッション開始
-4. sandbox にリポジトリが自動 clone され、チャット画面が立ち上がる
+1. https://v0.app で UI を生成
+2. 画面右上の **"Sync with a repo"** (旧称: "Add to GitHub") で新規 repo を作成
+3. Visibility: Private で可
+4. default branch: `main`
 
-ここまでは Plugin の話とは関係ない通常のフロー。問題はここから先。
+> v0 の UI ボタン名は変わることがあります。見当たらない場合は "GitHub" を含むメニューを探してください。`gh repo create` で手動 push も可。
 
-### Web 版の設定永続化モデル (重要)
+#### 2.2 Vercel に接続
 
-Claude Code CLI では `/plugin marketplace add naoyamiura85/claude-skills` を **一度だけ** 叩けばユーザー設定ファイル (`~/.claude/config.json` 等) に保存され、次回以降のセッションでも有効。Web 版にはこの「ユーザー設定の永続化」がない:
+1. https://vercel.com/new → "Import Git Repository" で該当 repo を選択 → Deploy
+2. デプロイ完了後、Project Settings:
+   - **Settings → Toolbar → Live Feedback Comments** を **Enabled**
+   - **Settings → Git → Production Branch** が `main`
 
-- 各 Web セッションは **新しい sandbox 環境** で開始
-- `~/.claude/` も毎セッションでリセット
-- → さらに **Web 版ではそもそも `/plugin` slash command 自体が動かない** (実行すると `/plugin isn't a recognized command here. Some commands only work in the Claude Code terminal.` で弾かれる) ので、「セッション内で `/plugin marketplace add` を叩く」というワークアラウンドも使えない
+これでプレビュー URL の右下に 💬 アイコンが出ます。
 
-したがって Web 版で本 marketplace を利用する**唯一の現実解**は、**「リポジトリ内の `.claude/settings.json` に設定を埋め込む」方式**。Web セッション開始時にこのファイルがあれば、Claude Code がそれを読んで marketplace を自動登録する。
+### §3. サーフェス別: Claude Code 本体のインストールと初期接続
 
-### 方法 A: プロジェクトに埋め込む (推奨・継続利用向け)
+自分が使うサーフェスのセクションだけ実施。複数のサーフェスを使う場合は全て。
 
-Claude Code Web で開く GitHub リポジトリの直下に `.claude/settings.json` を置く:
+#### 3.1 Claude Code Web
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-skills": {
-      "source": "github",
-      "owner": "naoyamiura85",
-      "repo": "claude-skills"
-    }
-  },
-  "enabledPlugins": {
-    "fde-scaffold@claude-skills": true,
-    "shadcn-helper@claude-skills": true,
-    "mockdata-ja@claude-skills": true,
-    "image-gen@claude-skills": true,
-    "fde-office-hours@claude-skills": true,
-    "fde-pitch-review@claude-skills": true,
-    "fde-design-review@claude-skills": true,
-    "fde-ship@claude-skills": true,
-    "fde-vercel-toolbar-loop@claude-skills": true
-  }
-}
-```
+1. https://claude.ai/code を開く (要 Pro 以上)
+2. 初回は **GitHub App のインストール** が要求される (organization の場合は admin に承認依頼)
+3. "Connect GitHub" から対象 repo を選択
+4. セッション設定:
+   - **Branch**: 作業ブランチ名を指定 (例: `claude/setup-XXX`)
+   - **Default permission mode**: 最初は "Ask before each action" が安全
+5. "New Session" で起動
+6. §5 の初回プロンプトを投入
 
-各キーの役割:
+> **Auto-fix トグル** は PR 作成後に PR の CI ステータス UI 上に出現します (セッション開始時ではない)。
 
-- **`extraKnownMarketplaces`** — リポジトリ外の marketplace を Claude Code に教える設定。キー名 (`claude-skills`) が後述の `enabledPlugins` で `<plugin>@claude-skills` の `@` 以降になる
-- **`enabledPlugins`** — セッション起動と同時に有効化される Plugin の一覧。`true` を `false` にすれば無効化 (またはエントリ削除)
-- 9 個全部入れる必要はない。プロジェクトで必要な Plugin だけ `true` に絞ってよい
-
-これをリポジトリに**コミット**しておけば、次回 Web / Desktop / IDE セッションを開いた時点で全 Plugin が即使える状態になる。CLI を使わない人向けに 2 通りの追加方法がある:
-
-#### A-1. GitHub Web UI から追加 (CLI 不要・Desktop UI 派に推奨)
-
-1. github.com で対象リポジトリを開く
-2. **Add file → Create new file** をクリック
-3. ファイル名に `.claude/settings.json` と入力 (スラッシュを入れるとサブディレクトリとして扱われる)
-4. 上の JSON をペースト
-5. 一番下の **Commit changes...** → **Commit directly to the main branch** を選んで commit
-
-→ これで `.claude/settings.json` が main に入った状態になる。あとは Claude Code Web / Desktop App で当該リポを開けば、起動時に marketplace が自動認識される。
-
-#### A-2. ローカル git CLI から追加 (CLI 操作に慣れている人向け)
+#### 3.2 Claude Code CLI
 
 ```bash
-git add .claude/settings.json
-git commit -m "chore: enable claude-skills marketplace"
-git push
+# インストール (現在の推奨は公式インストーラ)
+# macOS / Linux
+curl -fsSL https://claude.ai/install.sh | bash
+# Windows (PowerShell)
+irm https://claude.ai/install.ps1 | iex
+
+# 補助: Homebrew (macOS)
+brew install --cask claude-code
+
+# 補助: 既存の npm 環境を使う場合
+npm install -g @anthropic-ai/claude-code
+
+# 起動と認証
+claude --version
+cd /path/to/your-repo   # クローン済み repo に移動
+claude                  # 初回は OAuth ブラウザ認証
+
+# サインアウト/別アカウント切替
+claude logout
 ```
 
-> 💡 `fde-scaffold` の `/fde-init` で生成されたプロジェクトには、この `.claude/settings.json` が **既に同梱済み**。何もしなくてもそのまま Web で動く。
+認証情報は `~/.claude/credentials.json` に保存。同一マシン上の Desktop / VS Code Extension はこの認証を共有します。
 
-### SessionStart Hook で `pnpm install` を自動化
+#### 3.3 Claude Code Desktop (Mac / Windows)
 
-Web sandbox は毎セッション空っぽから始まる → `node_modules/` も毎回ない → ターミナルから `pnpm install` を毎回手動で叩く運用は煩わしい。SessionStart Hook を追加すると、セッション開始時に自動で `pnpm install` が走る。
+1. https://claude.com/download から OS 別インストーラを取得
+2. インストール → 起動 → Anthropic アカウントでサインイン
+3. 左サイドの "Open project" → repo のディレクトリを指定
+4. PR 画面で **"Auto-fix" トグル** を ON にすると、PR の CI 失敗時に Desktop アプリが自動修正セッションを開始 (ポーリング型 — Web のような即時 webhook ではない)
 
-`.claude/settings.json` に追記 (※`command` を `bash .claude/hooks/...` 形式にすることで実行権限 = `chmod +x` 不要):
+CLI を同マシンに導入済みなら、認証・Skill・MCP 設定はすべて共有されます。
+
+#### 3.4 Claude Code VS Code Extension
+
+1. VS Code → Extensions パネルで `anthropic.claude-code` を検索 (公式拡張)
+2. インストール → アクティビティバーに Claude アイコンが追加
+3. Sidebar から Sign In → ブラウザで OAuth 完了
+4. プロジェクトを VS Code で開いた状態でチャットパネルが repo を自動認識
+
+特徴:
+- **Checkpoints**: 会話の rewind / fork が可能
+- **インラインジャンプ**: コード参照を Cmd+Click で開ける
+- CLI / Desktop と認証・Skill・MCP を共有
+
+### §4. 認証・MCP セットアップ (ローカル共通: CLI/Desktop/VS Code)
+
+ローカル系サーフェスは `gh` / Vercel CLI / MCP server をセットアップしておくと Claude の動作範囲が広がります。Web のみ使う場合は §4.4 だけ実施してください。
+
+#### 4.1 GitHub: gh CLI 認証
+
+```bash
+# インストール
+brew install gh           # macOS
+winget install GitHub.cli # Windows
+sudo apt install gh       # Ubuntu (リポジトリ事前追加が必要、gh docs 参照)
+
+# 認証 (Web ブラウザ経由 推奨)
+gh auth login
+# - GitHub.com
+# - HTTPS
+# - Authenticate Git: Yes
+# - Login with web browser
+
+# 確認
+gh auth status   # ✓ Logged in to github.com account <user>
+
+# スコープが不足する場合
+gh auth refresh -s repo,read:org,workflow
+```
+
+これで:
+- `git push` が自動で通る
+- Claude Code CLI / Desktop / VS Code の CI ステータスバッジが点灯する
+- `gh pr checks`, `gh pr view` などが Claude のシェル経由で使える
+
+#### 4.2 GitHub MCP server
+
+```bash
+# 1. PAT を発行
+# https://github.com/settings/personal-access-tokens
+# Scopes: repo, read:org, workflow
+
+# 2. MCP サーバを追加 (チーム共有なら --scope project)
+claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
+  --header "Authorization: Bearer ghp_xxxxxxxxxxxx" \
+  --scope project
+
+# 確認
+claude mcp list
+# セッション中: /mcp で接続状態が見える
+```
+
+> `--scope project` の場合は `.mcp.json` がリポジトリに作られます。`Authorization` ヘッダ部分は `${GITHUB_TOKEN}` 形式で環境変数参照に書き換えてから commit してください (トークンを直接 commit しない)。
+
+#### 4.3 Vercel MCP server
+
+Vercel MCP は OAuth (PAT 不要)。Vercel 公式: https://vercel.com/docs/mcp
+
+```bash
+# 1. MCP サーバ追加
+claude mcp add --transport http vercel https://mcp.vercel.com --scope project
+
+# 2. Claude セッション内で OAuth
+/mcp
+# Vercel の行で Authenticate を選択
+# ブラウザで承認 → 完了
+
+# 確認
+/mcp   # Connected と表示されれば OK
+```
+
+これで Toolbar スレッド一覧 / Deployment ログ / Project 設定が Claude から触れます。
+
+#### 4.4 Web セッションでの MCP
+
+Web には `claude mcp add` がありません。代わりに:
+
+1. ローカルで `.mcp.json` を作る (`claude mcp add --scope project` で生成)
+2. トークンは環境変数参照に書き換える:
 
 ```json
 {
-  "extraKnownMarketplaces": { /* 上と同じ */ },
-  "enabledPlugins": { /* 上と同じ */ },
-  "hooks": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": "bash .claude/hooks/session-start.sh",
-        "mode": "sync",
-        "timeout": 60000
+  "mcpServers": {
+    "github": {
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
       }
-    ]
-  }
-}
-```
-
-`.claude/hooks/session-start.sh`:
-
-```bash
-#!/bin/bash
-set -e
-
-# Web sandbox 内でのみ動かす (ローカル環境では何もしない)
-if [ -n "$CLAUDE_CODE_REMOTE" ] && [ -f "package.json" ]; then
-  if [ -f "pnpm-lock.yaml" ]; then
-    corepack enable && pnpm install --frozen-lockfile
-  else
-    corepack enable && pnpm install
-  fi
-fi
-```
-
-**追加方法 (CLI 不要)**: 上記 `.claude/settings.json` と同じ要領で GitHub Web UI から **Add file → Create new file** で `.claude/hooks/session-start.sh` を作成 → 内容をペースト → commit。`command` を `bash ...` 起動にしているので **`chmod +x` は不要**。
-
-**ローカル CLI 派の場合**:
-
-```bash
-git add .claude/
-git commit -m "chore: auto pnpm install on claude code web sessions"
-git push
-```
-
-ポイント:
-
-- **`CLAUDE_CODE_REMOTE`** 環境変数は Web 版でのみセットされる。Desktop / CLI では未定義なので hook がスキップされる → **ローカルと Web 両方で同じ設定ファイルを使える**
-- `timeout: 60000` (60秒) でタイムアウト。重い依存があるプロジェクトは `120000` に上げる
-- `corepack enable` で pnpm が自動で有効化されるので、pnpm が無い sandbox でも動く
-- `command` を `bash <script>` 形式にすることで、GitHub Web UI で作った (= 実行ビットがない) スクリプトでもそのまま動く
-
-### 方法 B: ローカル CLI で先に試す (お試し用・任意)
-
-「リポジトリに `.claude/settings.json` をコミットする前に動作を確認したい」場合は、同じリポジトリをローカルに clone して CLI で確認するのが現実的:
-
-```bash
-git clone https://github.com/<owner>/<your-project>
-cd <your-project>
-claude
-# セッション内で:
-/plugin marketplace add naoyamiura85/claude-skills
-/plugin install fde-scaffold@claude-skills
-```
-
-これは **CLI 限定**で、Web セッション内では `/plugin isn't available in this environment` で弾かれる (Web で使えるのは方法 A の `.claude/settings.json` 埋め込みのみ)。
-
-### セッション内で動作確認
-
-設定が効いているかは、Web セッションでチャット欄に `/` を打って Plugin 由来の slash command 候補 (例: `/fde-init`, `/fde-design-review` 等) が表示されるかで確認する。
-
-> ⚠️ `/plugin marketplace list` / `/plugin list` 自体は Web では動かない (CLI 限定)。Web では Plugin 由来の slash command が候補に出るかどうかが実質的な動作確認方法になる。
-
-### Web 版で外部 API を使う Plugin の環境変数
-
-外部 API を呼ぶ Plugin は事前に Web 版設定で環境変数を登録する必要がある:
-
-| Plugin | 環境変数 | 登録先 |
-| --- | --- | --- |
-| `image-gen` | `GEMINI_API_KEY` | claude.ai/code の設定 → Environment variables |
-| `fde-ship` | `VERCEL_TOKEN` (Vercel CLI 直叩きの場合) | 同上 (Vercel MCP 接続なら不要) |
-| `fde-vercel-toolbar-loop` | (Vercel MCP 接続のみ) | claude.ai/code の MCP 設定 |
-
-### つまずきがちなポイント
-
-| 症状 | 対処 |
-| --- | --- |
-| `.claude/settings.json` を置いたのに marketplace が読まれない | リポジトリが Private な場合、Web 側の GitHub 連携 (Settings → Integrations → GitHub App) で該当リポジトリへのアクセス権限を有効化。Public ならこの問題は起きない |
-| `enabledPlugins` を書いたのに反映されない | `extraKnownMarketplaces` のキーと `enabledPlugins` の `@` 以降が一致しているか確認 (両方とも `claude-skills`) |
-| `/plugin marketplace add` を Web で叩いたら `isn't available in this environment` | 仕様。Web では slash command 系は使えないので、`.claude/settings.json` 埋め込み (方法 A) に切り替える |
-| `image-gen` が動かない | `GEMINI_API_KEY` が Web 版の Environment variables に登録されているか |
-| `pnpm install` が timeout | `session-start.sh` の `timeout` を `120000` (120秒) 等に増やす |
-| セッション毎にコマンド入力が必要 | 方法 A (`.claude/settings.json` 埋め込み) に切り替える |
-| `enabledPlugins` を書いたが特定の Plugin だけ無効化したい | エントリを `false` にする (またはキー削除)。reload で反映 |
-| プロト雛形をゼロから立ち上げたい | ローカル CLI で `/fde-init` を実行 (`fde-scaffold`)。生成物は `.claude/settings.json` 同梱で次回 Web セッションも即動く |
-
----
-
-## Claude Code Desktop App / CLI での使い方
-
-Claude Code Desktop App (Mac/Windows) / CLI (ターミナル) / IDE 拡張 (VS Code, JetBrains) は **ユーザー設定が `~/.claude/` に永続化** される。Web 版と違って sandbox はリセットされないので、一度入れた設定は次回以降のセッションでも有効。**3 つのサーフェスは同じ `~/.claude/` を共有**する。
-
-ただし **plugin 関連の slash command (`/plugin marketplace add` 等) は CLI 限定**。Desktop App / IDE で `/plugin` を打つと以下のエラーで弾かれる:
-
-```text
-/plugin isn't a recognized command here. Some commands only work in the Claude Code terminal.
-```
-
-従って、**全サーフェス共通で動く唯一の現実解は「プロジェクト埋め込み方式」** (Web セクションの「方法 A」と同じ仕組み)。CLI を入れていない人でも Desktop App / IDE だけで完結する。
-
-### 方法 1: プロジェクトに埋め込む (全サーフェスで動く・推奨)
-
-開きたい GitHub リポジトリの直下に `.claude/settings.json` を置く:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "claude-skills": {
-      "source": "github",
-      "owner": "naoyamiura85",
-      "repo": "claude-skills"
+    },
+    "vercel": {
+      "transport": "http",
+      "url": "https://mcp.vercel.com"
     }
-  },
-  "enabledPlugins": {
-    "fde-scaffold@claude-skills": true,
-    "shadcn-helper@claude-skills": true,
-    "mockdata-ja@claude-skills": true,
-    "image-gen@claude-skills": true,
-    "fde-office-hours@claude-skills": true,
-    "fde-pitch-review@claude-skills": true,
-    "fde-design-review@claude-skills": true,
-    "fde-ship@claude-skills": true,
-    "fde-vercel-toolbar-loop@claude-skills": true
   }
 }
 ```
 
-ポイント:
-- Desktop App / IDE 拡張で「Open project」したリポジトリにこのファイルがあれば、**セッション起動時に自動で** marketplace を認識 + 必要な Plugin を有効化
-- 9 個全部 enabled にする必要はない。プロジェクトで必要な Plugin だけ `true` にすればよい
-- 各キーの役割は Web セクションの方法 A と同じ (`extraKnownMarketplaces` のキー名が `enabledPlugins` の `@` 以降になる)
+3. リポジトリに commit & push
+4. Web のセッション設定で `GITHUB_TOKEN` を Secrets として登録
+5. 新規 Web セッション起動時に自動ロード (`/mcp` で確認可能)
 
-リポジトリにコミットしておけば、チームメンバーが Desktop / Web / IDE どれで開いても同じ Plugin セットが即使える状態になる。
+### §5. 初回プロンプト (全サーフェス共通 / コピペ用)
 
-**追加方法は Web セクションの「方法 A」と同じ** ([A-1 GitHub Web UI](#a-1-github-web-ui-から追加-cli-不要desktop-ui-派に推奨) / [A-2 ローカル git CLI](#a-2-ローカル-git-cli-から追加-cli-操作に慣れている人向け))。
+サーフェスを問わず、新規プロジェクトのセッションの最初の発言として以下を貼ります。
 
-> 💡 `fde-scaffold` の `/fde-init` で生成されたプロジェクトには、この `.claude/settings.json` が **既に同梱済み**。
+````text
+このリポジトリは v0 で生成された Next.js プロジェクトです。
+これから Vercel Toolbar のコメントを起点に Claude が修正→PR の
+フローを回したいので、まず最初に「現状診断 + 土台整備」をして
+ください。以下を順に進めてください。
 
-### 方法 2: CLI 限定 — slash command 経由 (CLI ユーザーのみ)
+## A. 現状診断 (read-only、結果を箇条書きで報告)
 
-CLI を使える環境では、`~/.claude/` 直接のレベルで marketplace と Plugin を管理できる:
+1. package.json の framework / Node 要件 / scripts を確認
+2. 既存の .github/workflows があるか、ESLint / Prettier / TS の
+   設定状態を確認
+3. `pnpm install --frozen-lockfile` が通るか
+4. `pnpm typecheck` (なければ tsc --noEmit) のエラー件数
+5. `pnpm lint` のエラー件数 (config が壊れているならその旨)
+6. `pnpm build` がローカルで通るか
+7. .vercel/project.json があるか (なければ手動で設定が必要)
 
-```text
-claude   # セッション開始
+報告したら、私の承認を待たずに次の B 以降に進んでよいです。
 
-# セッション内で:
-/plugin marketplace add naoyamiura85/claude-skills
-/plugin install fde-scaffold@claude-skills
-/plugin install image-gen@claude-skills
-/plugin install shadcn-helper@claude-skills
-/plugin install mockdata-ja@claude-skills
-/plugin install fde-office-hours@claude-skills
-/plugin install fde-pitch-review@claude-skills
-/plugin install fde-design-review@claude-skills
-/plugin install fde-ship@claude-skills
-/plugin install fde-vercel-toolbar-loop@claude-skills
-```
+## B. 最低限の土台整備
 
-`~/.claude/` に記録されるので:
-- ✅ 同マシン上の Desktop App / IDE 拡張で別プロジェクトを開いても参照される
-- ❌ 別マシンには波及しない (同期したいならプロジェクト埋め込み方式の方法 1 を併用)
-- ❌ Web 版には反映されない (Web は sandbox なので)
+8. package.json に下記 scripts を足す
+   - "typecheck": "tsc --noEmit"
+   - "lint": "eslint ."
+   - "build": "next build" (既にあればそのまま)
+   `packageManager` フィールドが空なら使っている pnpm の
+   バージョンを記載 (例: "pnpm@10.33.0")
 
-### (任意) 新規プロト案件の立ち上げ
+9. eslint.config が壊れていたら作り直す
+   - Next.js 16 以降: `eslint-config-next/core-web-vitals`
+     を flat config で直接 import
+   - v0 生成コード由来の noisy rule
+     (react/no-unescaped-entities,
+      react-hooks/set-state-in-effect,
+      @next/next/no-img-element,
+      no-unused-vars, prefer-const 等) は warn に下げて、
+     CI を一旦緑にする
+   - rules-of-hooks 違反や TDZ 参照など、明確なバグだけ
+     error として残して即修正する
 
-CLI を持っている人は、空ディレクトリで `/fde-init` を実行すると、`fde-scaffold` が Next.js 16 + Tailwind v4 + shadcn の FDE 標準プロト雛形を 5 分以内に展開する。
+10. TS の型ドリフトを軽減する
+    - 既存データに合わせて型を optional に広げる方が、
+      データを書き換えるより安全
+    - react-simple-maps など型のない外部 lib は
+      types/*.d.ts に最小限の ambient declaration を追加
+    - data files の Record ネスト過多など明確なバグは修正
+    - 「ignoreBuildErrors: true」は意図的に残してよい
 
-生成されたプロジェクトには `.claude/settings.json` で `claude-skills` が自動登録 + 9 Plugin の `enabledPlugins` が同梱されている (= 方法 1 が自動構築された状態)。**そのプロジェクトを別の人が Desktop / Web / IDE のどれで開いても即動く**。
+11. .github/workflows/ci.yml を新規作成
+    - PR と main への push で発火
+    - typecheck / lint / build を**並列ジョブ**で実行
+       (どのジョブが落ちたか個別に分かるように)
+    - pnpm セットアップは `corepack enable` を使う
+       (pnpm/action-setup と packageManager の version 指定が
+        競合するため)
+    - node-version: 22, ubuntu-latest, timeout-minutes は 10〜15
+
+## C. 初回 PR
+
+12. 上記の変更を 1〜3 コミットに分けて、現在のブランチに
+    commit & push する (コミットメッセージは日本語可)
+
+13. Web セッションで「Auto-fix」を ON にする予定なら PR 作成まで
+    進めて構いません。それ以外のサーフェス (CLI/Desktop/VS Code)
+    は PR を作成する前に確認を取ってください。
+
+## D. 動作確認チェックリストの提示
+
+最後に、私がブラウザ上で確認すべき項目を提示してください。
+例:
+- [ ] Vercel プレビュー URL が READY になっている
+- [ ] 画面右下に Vercel Toolbar の💬 が表示される
+- [ ] GitHub Actions の 3 ジョブが緑
+- [ ] PR コメント欄に Vercel preview / Comment links がある
+
+報告は Markdown で。途中で判断に迷う箇所があれば AskUserQuestion
+で確認してください。
+````
+
+> CLI/Desktop/VS Code でこのプロンプトを使う場合は「Auto-fix を ON に〜」の文言を「人が PR を作る前に確認」と読み替えてください。
+
+### §6. 動作確認
+
+PR ができたら以下を確認します。
+
+- [ ] Vercel Preview URL が READY になっている
+- [ ] プレビュー画面右下に Vercel Toolbar の 💬 が表示される
+- [ ] GitHub Actions の typecheck / lint / build が全て緑
+- [ ] PR コメント欄に Vercel から Preview / Comment のリンクが投稿されている
+- [ ] **(Web 利用時)** PR の CI ステータスバーに Auto-fix トグルが見える
+- [ ] **(Web 利用時)** Toolbar に 💬 コメントを書いて 1〜2 分後、Claude セッションが自動再開して修正 commit が来る
+- [ ] **(ローカル利用時)** `claude` 起動 → `/mcp` で Vercel が `Connected` と表示される
+
+ここまで動けばセットアップ完了。Part 2 に進みます。
 
 ---
 
-## 提供 Plugin (全 9 個)
+## Part 2. 日常運用
 
-### 汎用層
+### §7. 自動修正フローの仕組み (Web 限定)
 
-| Plugin | 起動方法 | 用途 |
-| --- | --- | --- |
-| [`image-gen`](./plugins/image-gen) | `「ペルソナ画像作って」` 等 | Nano Banana Pro で高リアリティ画像生成 |
-| [`shadcn-helper`](./plugins/shadcn-helper) | `「ダッシュボード組んで」` 等 | shadcn コンポーネント・ブロック追加 |
-| [`mockdata-ja`](./plugins/mockdata-ja) | `「飲料業界モック作って」` 等 | 日本語ビジネス文脈モックデータ |
-
-### FDE 共通層
-
-| Plugin | 起動方法 | 用途 |
-| --- | --- | --- |
-| [`fde-scaffold`](./plugins/fde-scaffold) | `/fde-init` | FDE 標準プロト雛形を 1 コマンド生成 |
-| [`fde-office-hours`](./plugins/fde-office-hours) | `/fde-office-hours` | 6 つの問いで構造的問題設定 |
-| [`fde-pitch-review`](./plugins/fde-pitch-review) | `/fde-pitch-review` | CMO / CTO / CD 3 役並走レビュー |
-| [`fde-design-review`](./plugins/fde-design-review) | `/fde-design-review` | UI 品質 7 軸チェック |
-| [`fde-ship`](./plugins/fde-ship) | `/fde-ship` | デプロイ前 10 項目チェック → Vercel |
-| [`fde-vercel-toolbar-loop`](./plugins/fde-vercel-toolbar-loop) | `/fde-toolbar-pull` | Vercel Toolbar コメント → 自動修正 |
-
-## 共通ドキュメント
-
-すべての Plugin にまたがる規約・思想・スタック情報は `docs/` に集約:
-
-| ドキュメント | 内容 |
-| --- | --- |
-| [`docs/fde-workflow.md`](./docs/fde-workflow.md) | 1 案件のフェーズ別ワークフロー (企画 → 立ち上げ → 構築 → レビュー → デプロイ → フィードバック反映) |
-| [`docs/fde-stack.md`](./docs/fde-stack.md) | FDE 標準スタック (Next.js 16 + Tailwind v4 + shadcn + pnpm + Vercel) とディレクトリ規約 |
-| [`docs/communication-three-principles.md`](./docs/communication-three-principles.md) | コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` CD agent / `fde-scaffold` CLAUDE.md が参照) |
-
-### 実運用ガイド (`docs/operations/`)
-
-採用先プロジェクトで実際に v0 + Vercel + Claude Code の運用フローを回す際の手順テンプレート。本リポジトリ自体の設定ではなく、**マーケットプレイスを採用する各プロジェクト** が参照する想定。
-
-| ドキュメント | 内容 |
-| --- | --- |
-| [`docs/operations/SETUP.md`](./docs/operations/SETUP.md) | v0 → GitHub → Vercel → Claude Code の初回セットアップ + 日常運用 + トラブルシュートを 1 本で網羅 (Web / CLI / Desktop / VS Code 全サーフェス対応) |
-| [`docs/operations/HANDOVER.md`](./docs/operations/HANDOVER.md) | 既に動いている運用を別案件に横展開する手順。新規 (Path A) / 既存後付け (Path B) の 2 ルートと、CLAUDE.md / `.mcp.json` テンプレ、10 項目の動作確認チェックリスト |
-| [`docs/operations/SKILLS.md`](./docs/operations/SKILLS.md) | Claude Code Skills + MCP server の汎用セットアップ。プロジェクト固有 Skill を `.claude/skills/` に追加する場合のリファレンス (本マーケットプレイス Plugin との対応表あり) |
-
-## v0 配布レイヤー (`v0-standards/`)
-
-Claude Code Plugin と並走する **v0 Custom Skills + Team Memory** の配布パッケージを [`v0-standards/`](./v0-standards) に同居させている。
-
-| 項目 | 内容 |
-| --- | --- |
-| 用途 | v0 (Vercel 製 AI ツール) 用の MEMORY.md / conventions / Custom Skills を一元管理 |
-| 配布物 | `v0-standards/scripts/build-zips.sh` → `v0-standards/dist/` に個別 9 zip + `bundle.zip` |
-| 含む skill | `ai-streaming-route` / `device-frame-preview` / `format-helpers` / `mojibake-guard` / `multi-client-dashboard` / `fde-scaffold` / `mockdata-ja` / `fde-design-review` / `fde-pitch-review` |
-| 検証 | `bash v0-standards/scripts/verify.sh` (文字化け・行数・固有名チェック) |
-| CI | `.github/workflows/verify.yml` が PR / main push で自動実行 |
-
-Claude Code 側の Plugin と内容は意図的に重複する箇所がある (`fde-scaffold` / `fde-design-review` / `fde-pitch-review` / `mockdata-ja`) — 配布先プラットフォーム別に最適化された別実装として共存している。
-
-## 推奨ワークフロー
+Web セッションで Auto-fix を有効化すると、以下のループが回ります。
 
 ```text
-1. 企画段階          →  /fde-office-hours
-2. プロト立ち上げ    →  /fde-init                                (fde-scaffold)
-3. 日常業務          →  shadcn-helper / mockdata-ja / image-gen
-4. ピッチ前ゲート    →  /fde-design-review + /fde-pitch-review
-5. デプロイ          →  /fde-ship
-6. レビュー反映      →  /fde-toolbar-pull                        (fde-vercel-toolbar-loop)
+                        ┌─ ① Vercel Toolbar コメント (人間)
+                        ▼
+                ┌──────────────────────┐
+                │ Vercel               │
+                │ Preview Comments check │ ② 未解決があれば check failure を投稿
+                └──────┬───────────────┘
+                       ▼
+                ┌──────────────┐
+                │ GitHub PR    │
+                │ Auto-fix ON  │ ③ CI failure を検知 → Claude セッション再開
+                └──────┬───────┘
+                       ▼
+                ┌──────────────┐
+                │ Claude       │
+                │ Session      │ ④ MCP 経由で Toolbar スレッド一覧取得
+                │              │ ⑤ 該当コード特定 → 修正 → commit & push
+                │              │ ⑥ スレッドを resolved にして返信
+                └──────┬───────┘
+                       ▼ ⑦ Vercel が check を緑に戻す (ループ終了)
 ```
 
-詳細は [`docs/fde-workflow.md`](./docs/fde-workflow.md) を参照。
+ポイント:
+- 「Toolbar コメント → Claude」は直接 webhook ではない。Vercel の "Preview Comments" check が GitHub に状態を投げ → Auto-fix がそれを拾う間接ルート
+- Auto-fix トグルは **PR ごとに ON にする** (セッション全体ではない)
+- 修正は同じ作業ブランチに追加 commit される (PR ID は変わらない)
+- Webhook 通知は中間状態のエコーで failure 扱いが届くことがある。Claude 側は毎回 `list_toolbar_threads(unresolved)` を確認してから動くのでノイズで二重修正は起きにくい
 
-## 前提条件
+#### Claude が自動で起きるトリガー (Web)
 
-### 共通
-
-- Claude Code が利用できる環境 (Web / Desktop / CLI / IDE 拡張のいずれか)
-- Plugin Marketplace 機能が有効
-
-### Plugin 個別の前提
-
-| Plugin | 追加要件 |
+| Event | 何が起きるか |
 | --- | --- |
-| `image-gen` | `GEMINI_API_KEY` 環境変数、`*.googleapis.com` アクセス、$0.10/枚 コスト許容 |
-| `fde-scaffold` | Node.js 20+、pnpm (corepack 経由可)、Git |
-| `fde-ship` | pnpm、Vercel CLI または Vercel MCP |
-| `fde-vercel-toolbar-loop` | Vercel MCP、Vercel Toolbar コメント機能が有効 |
+| PR の CI 失敗 | 失敗ジョブのログから原因推定 → 修正コミット → push |
+| Toolbar の新規コメント (未解決) | 該当ファイル特定 → 修正コミット → push → スレッドに対応報告 → resolved |
+| GitHub PR review コメント (`subscribe_pr_activity` 後) | 内容を踏まえて修正 |
 
-## ディレクトリ構成
+> ローカルサーフェスにはこの自動再開機能はありません。人が `claude` を起動して「Toolbar のコメント直して」と発話する運用になります。
+
+### §8. Toolbar コメントの書き方
 
 ```text
-claude-skills/
-├── .claude-plugin/marketplace.json     # 9 plugin エントリ
-├── docs/                                # 共通ドキュメント
-│   ├── fde-workflow.md
-│   ├── fde-stack.md
-│   ├── communication-three-principles.md
-│   └── operations/                      # 採用先プロジェクト向け実運用ガイド
-│       ├── SETUP.md                     # v0 → Vercel → Claude Code の総合セットアップ
-│       ├── HANDOVER.md                  # 別案件への横展開手順
-│       └── SKILLS.md                    # Skills + MCP 汎用セットアップ
-├── plugins/
-│   ├── image-gen/                       # nano-banana-pro SKILL
-│   ├── fde-scaffold/                    # /fde-init + 18 templates
-│   ├── shadcn-helper/                   # SKILL + 3 references
-│   ├── mockdata-ja/                     # SKILL + 6 industry patterns
-│   ├── fde-office-hours/                # /fde-office-hours + agent
-│   ├── fde-pitch-review/                # /fde-pitch-review + 3 agents
-│   ├── fde-design-review/               # /fde-design-review + 3 references
-│   ├── fde-ship/                        # /fde-ship + deployment-checklist + hook
-│   └── fde-vercel-toolbar-loop/         # /fde-toolbar-pull + skill
-├── v0-standards/                        # v0 配布レイヤー (memory + 9 skills + scripts)
-└── README.md
+✅ よい: 「年齢層」の文字が逆さまで表示されているので修正してください
+✅ よい: カードの上下の余白が大きすぎるので全体を縮めてください
+✅ よい: 棒グラフも色を合わせてください  (※ スクショと組み合わせると最強)
+
+❌ ぼんやり: かっこよくして
+❌ 範囲不明: ここおかしい
 ```
 
-## 開発・コントリビュート
+ポイント:
+- **どこ** (Toolbar の要素選択で自動的にセレクタが付くので問題なし)
+- **何を** (現状と期待値の差を書く)
+- **やってほしくないこと** があれば明記 (「色だけ変えて、サイズは触らないで」など)
 
-新しい Plugin を追加する場合の手順:
+> **スクショ + 一文** が一番効率がよい。
 
-1. `plugins/<plugin-name>/` ディレクトリを作成
-2. `plugins/<plugin-name>/.claude-plugin/plugin.json` でメタデータ宣言 (フォーマットは既存 Plugin に合わせる)
-3. 必要なコンポーネント (`commands/`, `skills/`, `agents/`, `hooks/`, `templates/`) を配置
-4. `plugins/<plugin-name>/README.md` を以下の統一構造で作成:
-   - 1 行要約
-   - `## できること`
-   - `## 前提`
-   - `## インストール`
-   - `## 使い方`
-   - (Plugin 固有セクション: トリガーキーワード / 出力例 等)
-   - `## 完了基準`
-   - `## 注意事項`
-   - `## 関連 Plugin`
-   - `## ライセンス`
-5. ルートの `.claude-plugin/marketplace.json` の `plugins` 配列に新規エントリを追加
-6. ルートの `README.md` の Plugin 一覧テーブルを更新
-7. プルリクエストを作成
+### §9. ブランチ運用
 
-### 命名規則
+| ブランチ | 用途 |
+| --- | --- |
+| `main` | 本番デプロイ (Vercel Production) |
+| `claude/<topic>-XXX` | Claude セッションが作業する PR ブランチ |
 
-- プレフィックスなし — 汎用層 (`image-gen`, `shadcn-helper`, `mockdata-ja`)
-- `fde-*` — FDE 共通層 (`fde-scaffold`, `fde-pitch-review` 等)
-- `client-*` — クライアント固有層 (将来用)
+- **1 PR = 1 Toolbar セッション分の修正**、というスタイルがクリーン
+- Claude は同じブランチに追加 commit するだけなので、PR ID は変わらない
+- main にマージしたら次のラウンドのために新ブランチでセッションを開く
 
-## ライセンス・利用範囲
+### §10. Claude セッションの作法
 
-- 本 marketplace の Plugin は **FDE (Frontend Dev for Enterprise) プログラム発の標準パッケージ** だが、内容は汎用の Next.js / v0 開発ノウハウなので、社外利用も妨げない。Public リポジトリとしての利用を想定
-- クライアント案件の実コード・実データ・社内固有名は本リポジトリには含めない (生成プロジェクト側で別管理)
-- `image-gen` で生成される画像は、社内資料・PoC・提案資料用途を主眼。
-  本番サービス利用時は商標・著作権・肖像権の確認と、実写素材の利用を推奨
-- `fde-scaffold` で生成されるプロジェクトは「プロト前提」設定 (`ignoreBuildErrors: true` 等)。
-  本番リリース時は設定の見直しが必要
+Claude 側が守るべきルール (`CLAUDE.md` にも記載):
+
+- Push 前に typecheck / lint を確認している (CI 待たない)
+- 重要な決定 (削除、別 PR 化、大規模リファクタ) は `AskUserQuestion` で確認
+- Toolbar スレッドは「対応しました + 何をしたか」を簡潔に返信して resolved にする
+- ブランチ名・PR 番号・コミット SHA をなるべく報告に含める
+
+### §11. 人間が気をつけること
+
+1. **同じ PR を 2 つのセッションで触らない**
+   - Webhook で勝手に起きる枠と、手動セッションが重なると push 競合が起きる
+2. **main ブランチで Claude を走らせない**
+   - 必ず PR ブランチ。何かあったら revert できる
+3. **マージは人間が行う**
+   - Auto-merge は基本オフ。CI が緑 + Toolbar が全 resolved を目視確認してからマージ
+4. **大きな機能追加は普通のローカル開発で**
+   - 小〜中の修正ループには Claude + Toolbar が圧倒的に速いが、新画面追加など構造変更は普通に手を動かす方が早いことも多い
+
+---
+
+## Part 3. トラブルシューティング・補足
+
+### §12. つまずきポイント早見表
+
+#### セットアップ系
+
+| 症状 | 原因 | 対処 |
+| --- | --- | --- |
+| Toolbar の 💬 が出ない | Vercel Project Settings で OFF | Settings → Toolbar → Comments を ON |
+| Auto-fix トグルが見当たらない | PR がまだ作られていない | 先に PR を作成、CI ステータスバーで確認 |
+| Web セッションが自動起動しない | Auto-fix が PR で OFF / Pro プラン未満 | PR 上で Auto-fix を ON、プラン確認 |
+| ローカル `claude` が動かない | OAuth 未完了 / PATH 設定なし | `claude logout && claude` で再認証 |
+| `claude mcp add` 後も Disconnected | OAuth 未完了 (Vercel など) | セッション内 `/mcp` から Authenticate |
+| CI install が失敗 | `pnpm/action-setup` と `packageManager` 競合 | workflow から pnpm/action-setup を外し `corepack enable` 使用 |
+| `pnpm install --frozen-lockfile` が失敗 | lockfile が古い | ローカルで `pnpm install` し直して lockfile を commit |
+| Vercel build が失敗 | TS エラーで止まる | `next.config.mjs` で `typescript.ignoreBuildErrors: true` |
+| Web 版 Claude で CI バッジが灰色 | gh CLI 未インストール (リモート環境では仕様) | 仕様。ローカル CLI 版を併用すれば点灯 |
+| Web で MCP が一切ない | `.mcp.json` 未 commit | local の `claude mcp add --scope project` で生成 → commit |
+
+#### 運用中
+
+| 状況 | 対処 |
+| --- | --- |
+| Claude が同じ修正を繰り返す | 該当 thread を一度 resolved にしてから書き直す |
+| webhook が連発して落ち着かない | Toolbar の未解決スレッドを全部捌くと自然に止まる |
+| PR が増えて分からない | `mcp__github__list_pull_requests` か GitHub UI で整理 |
+| 型エラーが大量に出始めた | 一旦 lint rules を warn に下げて、別 PR で型整備 |
+| Vercel Preview が壊れた | Vercel UI から該当 Deployment を rollback |
+| Toolbar コメントが PR に反映されない | 作業 branch が PR と異なる |
+| 文字化け (`U+FFFD ���`) | データのコピー時に encoding 喪失 |
+
+### §13. ライセンス・プラン補足
+
+> プラン要件は頻繁に変わるため、契約前に必ず公式ページで確認してください。
+>
+> - Anthropic プラン一覧 (最新): https://claude.com/pricing
+> - Claude Code が含まれるプラン詳細: https://code.claude.com/docs/en/setup
+
+2026 年 5 月時点の大まかな目安:
+
+| プラン | Web セッション | CLI/Desktop/VS Code | Auto-fix | 備考 |
+| --- | --- | --- | --- | --- |
+| Pro | ⚠️ 利用制限あり | ✅ | ⚠️ | チーム共有なし |
+| Max | ✅ | ✅ | ✅ | Web 拡張、自動化向き |
+| Team / Enterprise | ✅ + 共有 | ✅ | ✅ | 組織管理、SSO、監査ログ |
+
+> 最新の制限値・含まれる機能は公式ページが正です。本表は契約判断の参考としてのみ使ってください。
+
+### §14. 関連ドキュメント / 公式リンク
+
+#### このリポジトリ内
+- [`SKILLS.md`](./SKILLS.md) — Claude Code Skills + MCP 設定 (全サーフェス)
+- [`CLAUDE.md`](../CLAUDE.md) — Claude セッション共通規約・地雷リスト
+- [`05-development-guide.md`](./05-development-guide.md) — アプリ実装の規約 (既存コードの追加・変更時)
+
+#### 公式
+- Claude Code 全体: https://code.claude.com/docs/
+- セットアップ: https://code.claude.com/docs/en/setup
+- Web (claude.ai/code): https://code.claude.com/docs/en/claude-code-on-the-web
+- Desktop: https://code.claude.com/docs/en/desktop
+- VS Code Extension: https://code.claude.com/docs/en/vs-code
+- MCP server 設定: https://code.claude.com/docs/en/mcp
+- Skills: https://code.claude.com/docs/en/skills
+- Vercel Toolbar: https://vercel.com/docs/workflow-collaboration/comments
+- Vercel MCP: https://vercel.com/docs/mcp
+- Anthropic プラン: https://claude.com/pricing
