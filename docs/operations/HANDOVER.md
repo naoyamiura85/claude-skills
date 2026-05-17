@@ -2,7 +2,7 @@
 
 `claude-skills` マーケットプレイスを採用している v0 + Vercel + Claude Code プロジェクトを、別のクライアント案件に**移植 / 横展開**するための引き継ぎ資料。
 
-「ゼロから始める」流れは [`SETUP.md`](./SETUP.md) に集約してあります。本ドキュメントは **「すでに動いているこの仕組みを別の repo に持っていきたい人」** 向けです。
+「ゼロから始める」流れは [`README.md`](../../README.md) に集約してあります。本ドキュメントは **「すでに動いているこの仕組みを別の repo に持っていきたい人」** 向けです。
 
 > ℹ️ **このドキュメントについて**
 >
@@ -17,10 +17,10 @@
 
 | 想定読者 | 読むべき場所 |
 |---|---|
-| 別の v0 プロジェクトを**新規**で立ち上げる人 | §3 + [`SETUP.md`](./SETUP.md) |
+| 別の v0 プロジェクトを**新規**で立ち上げる人 | §3 + [`README.md`](../../README.md) |
 | 既存の v0 プロジェクトに**この仕組みを後付け**したい人 | §4 + §5 |
-| この仕組み自体を**理解**したい人 | §2 + [`SETUP.md`](./SETUP.md) Part 2 |
-| トラブルシュート | §6 + [`SETUP.md`](./SETUP.md) §12 |
+| この仕組み自体を**理解**したい人 | §2 + [`README.md`](../../README.md) Part 2 |
+| トラブルシュート | §6 + [`README.md`](../../README.md) §12 |
 
 ---
 
@@ -58,7 +58,7 @@
 
 ## 3. Path A: 新規プロジェクトの場合
 
-新規であれば [`SETUP.md`](./SETUP.md) Part 1 をそのまま頭から実行すれば完了します。
+新規であれば [`README.md`](../../README.md) Part 1 をそのまま頭から実行すれば完了します。
 
 **最短ルート (慣れた人向け)**:
 
@@ -116,7 +116,7 @@ cp -r $SRC/.claude/skills/preflight-commit $DST/.claude/skills/
 
 # 運用ドキュメント (参照用)
 mkdir -p $DST/docs
-cp $SRC/docs/SETUP.md $DST/docs/
+cp $SRC/README.md $DST/docs/SETUP.md
 cp $SRC/docs/SKILLS.md $DST/docs/
 cp $SRC/docs/HANDOVER.md $DST/docs/   # 本ファイル
 
@@ -334,7 +334,7 @@ A. **Claude は PR ブランチに push するだけ**なので影響なし。ma
 
 ### このリポジトリ内
 
-- [`SETUP.md`](./SETUP.md) - セットアップ〜日常運用の総合ガイド
+- [`README.md`](../../README.md) - セットアップ〜日常運用の総合ガイド
 - [`SKILLS.md`](./SKILLS.md) - Claude Code Skills + MCP の汎用セットアップ
 
 ### 公式
