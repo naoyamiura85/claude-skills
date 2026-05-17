@@ -489,9 +489,11 @@ Claude 側が守るべきルール (`CLAUDE.md` にも記載):
 ### §14. 関連ドキュメント / 公式リンク
 
 #### このリポジトリ内
-- [`SKILLS.md`](./SKILLS.md) — Claude Code Skills + MCP 設定 (全サーフェス)
-- [`CLAUDE.md`](../CLAUDE.md) — Claude セッション共通規約・地雷リスト
-- [`05-development-guide.md`](./05-development-guide.md) — アプリ実装の規約 (既存コードの追加・変更時)
+- [`docs/operations/SKILLS.md`](./docs/operations/SKILLS.md) — Claude Code Skills + MCP 設定 (全サーフェス)
+- [`docs/operations/HANDOVER.md`](./docs/operations/HANDOVER.md) — 他プロジェクトへの展開・引き継ぎ手順
+- [`docs/fde-workflow.md`](./docs/fde-workflow.md) — FDE 標準ワークフロー (プラグイン連携の全体像)
+- [`docs/fde-stack.md`](./docs/fde-stack.md) — FDE 標準スタック (Next.js / shadcn / Vercel など技術選定)
+- [`docs/communication-three-principles.md`](./docs/communication-three-principles.md) — コミュニケーション 3 原則 (`fde-office-hours` / `fde-pitch-review` で参照)
 
 #### 公式
 - Claude Code 全体: https://code.claude.com/docs/
