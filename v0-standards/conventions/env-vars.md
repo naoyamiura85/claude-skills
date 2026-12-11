@@ -8,8 +8,8 @@ The high-level naming rules are in MEMORY.md. This file holds the standard varia
 |---|---|---|
 | `NEXT_PUBLIC_CLIENT_ID` | Active client ID for multi-client deployments | Browser-exposed |
 | `NEXT_PUBLIC_APP_VERSION` | Build / version display in footer (optional) | Browser-exposed |
-| `BASIC_AUTH_USER` | Middleware username | Server-only |
-| `BASIC_AUTH_PASS` | Middleware password | Server-only |
+| `BASIC_AUTH_USER` | Basic Auth username (`proxy.ts`) | Server-only |
+| `BASIC_AUTH_PASS` | Basic Auth password (`proxy.ts`) | Server-only |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway primary | Server-only |
 | `OPENAI_API_KEY` | Direct OpenAI fallback | Server-only |
 | `ANTHROPIC_API_KEY` | Direct Anthropic fallback | Server-only |
@@ -37,9 +37,11 @@ Example:
 NEXT_PUBLIC_CLIENT_ID=default
 
 # ===== Basic Auth (client demo gating) =====
-# Set per Vercel project. Skip for v0/Vercel preview hosts (handled in middleware).
-BASIC_AUTH_USER=demo
-BASIC_AUTH_PASS=changeme
+# REQUIRED on Vercel (Production and Preview): proxy.ts returns 503 while either is empty.
+# Leave empty here. Set a per-deployment user and a long random password in the Vercel dashboard
+# (e.g. `openssl rand -base64 24`). Never commit real values or reuse a sample value.
+BASIC_AUTH_USER=
+BASIC_AUTH_PASS=
 
 # ===== AI =====
 # Vercel AI Gateway — preferred. https://vercel.com/dashboard

@@ -64,7 +64,7 @@ Do not chain. Two questions max in one turn.
 
 Based on confirmed inputs:
 - `app/globals.css` (Tailwind v4 + DDS color tokens, light `:root` only unless dark explicitly requested) + `app/layout.tsx` (`<html lang="ja">` + Zen Kaku Gothic New + Inter via `next/font/google`, `<ThemeInjector />` overriding both `--primary` AND `--color-primary` with `!important`)
-- `.editorconfig` + Basic Auth `middleware.ts` (per `conventions/architecture.md`)
+- `.editorconfig` + Basic Auth `proxy.ts` (per `conventions/architecture.md`; no default credentials, no host whitelist)
 - Then proceed to feature implementation
 
 ---
@@ -85,10 +85,10 @@ Based on confirmed inputs:
 app/{api,(dashboard)}/...   layout.tsx page.tsx globals.css
 components/{ui,screens,shared,charts}/...   sidebar.tsx dashboard-header.tsx theme-injector.tsx
 hooks/   lib/{utils,config,stores,data,types,format,encoding}.ts
-public/  middleware.ts  .editorconfig
+public/  proxy.ts  .editorconfig
 ```
 
-→ `conventions/architecture.md` for the full tree, layout template, middleware template, and import order rules.
+→ `conventions/architecture.md` for the full tree, layout template, Basic Auth proxy template, and import order rules.
 
 ---
 

@@ -141,7 +141,7 @@ FDE プログラム全体は 4 つの層で構成されている：
 - DDS の詳細を fetch
 - 架空クライアントのキーカラーを決定 (例: カフェなら茶系 `#6F4E37` を提案、合意取る)
 - 単一クライアントモード（multi-client は今は使わない）で構築
-- `app/layout.tsx` / `app/globals.css` / `middleware.ts` / `.editorconfig` まで生成
+- `app/layout.tsx` / `app/globals.css` / `proxy.ts` (Basic Auth、`conventions/architecture.md` のひな形) / `.editorconfig` まで生成
 
 ### Step 3-4: 1画面のダッシュボードを作る
 
