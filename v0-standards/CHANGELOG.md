@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Security
+
+- `conventions/architecture.md` の Basic Auth ひな形を `proxy.ts` (Next.js 16) に置き換え: 資格情報の既定値を削除、環境変数が未設定のとき Vercel 上と本番ビルドでは 503、Host (`vercel.app` など) による迂回を削除、定数時間の比較、matcher を完全一致形に
+- `conventions/env-vars.md` の `.env.example` の例から、そのまま使える Basic Auth の値を削除
+
 ## [1.0.0] - 2026-05-14
 
 ### Added

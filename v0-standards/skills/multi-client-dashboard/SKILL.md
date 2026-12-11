@@ -164,9 +164,9 @@ export default function Home() { redirect("/<first-screen>") }
 
 Tailwind v4 + DDS tokens. Include light root, `.dark` variant, `--sidebar*` tokens, `--chart-1..5`. Follow the DDS color values defined in MEMORY.md.
 
-### `middleware.ts`
+### `proxy.ts`
 
-Basic Auth with dev-host whitelist (per MEMORY.md template). Username/password from env vars.
+Basic Auth per the template in `conventions/architecture.md` (`middleware.ts` on Next.js 15 or earlier). Username/password from env vars only — no default credentials, no dev-host whitelist; returns 503 on Vercel while they are unset.
 
 ### Config files
 

@@ -118,7 +118,7 @@ Show-stopper:
 - [ ] **`.env.local` は gitignore されている** (実値の漏洩なし)
 - [ ] **デプロイ済みかつアクセス可能** — URL を渡してすぐ見られる
 - [ ] **Basic Auth クレデンシャル** がピッチ用に準備されている
-- [ ] **DEV_HOSTS** に v0 preview / Vercel preview が含まれている (middleware.ts)
+- [ ] **Basic Auth の `proxy.ts`** が `conventions/architecture.md` のひな形どおり (既定の資格情報なし・Host による迂回なし)、Vercel の Production / Preview に `BASIC_AUTH_USER` / `BASIC_AUTH_PASS` を設定済み
 - [ ] **文字化け `\uFFFD` ゼロ** (mojibake-guard 観点)
 - [ ] **favicon / OG image / page metadata** が設定されている (ブランド体験の最初の接点)
 - [ ] **エラーページ** (404 / 500) がブランドに沿った見た目
